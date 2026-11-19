@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.network-test-platform.invalid/v1/artifact-metadata.schema.json",
+  "title": "Artifact metadata - unverified v1 candidate, not an upload API",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "artifact_id", "context", "created_at", "kind", "file_name", "media_type", "size_bytes", "checksum"],
+  "properties": {
+    "contract_version": { "$ref": "common.schema.json#/$defs/contractVersion" },
+    "artifact_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "context": { "$ref": "common.schema.json#/$defs/executionContext" },
+    "created_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "kind": { "enum": ["log", "html_report", "summary_json", "summary_csv", "archive", "other"] },
+    "file_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}(?![\\s\\S])",
+      "description": "Display basename only; never used as a storage path."
+    },
+    "media_type": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*(?![\\s\\S])",
+      "maxLength": 127,
+      "description": "Lowercase type/subtype without parameters; requires content verification on ingestion."
+    },
+    "size_bytes": { "type": "integer", "minimum": 0 },
+    "checksum": { "$ref": "common.schema.json#/$defs/checksum" }
+  }
+}
