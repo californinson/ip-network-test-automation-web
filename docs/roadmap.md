@@ -1,0 +1,161 @@
+# Platform roadmap
+
+This roadmap reflects the documented state of this repository. `Done` means
+implemented and evidenced here; it does not imply framework compatibility or
+production readiness. `Proposed` work is not implemented. Contract 1.0 remains an
+unverified candidate. No milestone authorizes lab execution by itself.
+
+## 1. Foundation review and contract compatibility
+
+### Runnable foundation
+
+- **Goal:** Keep the UI, read-only API, and offline contract checks usable without
+  a database, worker, or lab.
+- **Acceptance:** The read-only UI/API and offline schema/fixture validation
+  exist; liveness is process-only, with no fake execution results or readiness
+  claims.
+- **Dependencies:** None.
+- **Status:** Done.
+
+### Joint framework and contract verification — proposed, synthetic only
+
+- **Goal:** Verify candidate selection, input, revision, verdict, cleanup, and
+  artifact mappings with the existing automation framework.
+- **Acceptance:** Both repositories review synthetic positive/negative cases;
+  record supported release pairs and evidence; resolve incompatibilities through
+  versioned contract changes and compatibility guidance. No lab execution.
+- **Dependencies:** Framework maintainers; runnable foundation.
+- **Status:** Proposed.
+
+## 2. Production architecture decisions
+
+### User authentication and authorization — open decision
+
+- **Goal:** Select the approved corporate identity integration, session model,
+  and server-side authorization policy.
+- **Acceptance:** An approved ADR records issuer/client ownership, roles,
+  sessions, CSRF, logout, and authorization requirements; no invented IdP
+  configuration.
+- **Dependencies:** Organizational identity and security owners.
+- **Status:** Proposed.
+
+### Worker identity and transport — open decision
+
+- **Goal:** Define worker enrollment, scoped identity, authenticated HTTPS,
+  rotation/revocation, and assignment ownership.
+- **Acceptance:** An approved ADR defines the machine-identity mechanism and
+  security boundaries; worker identity is distinct from user and device
+  credentials.
+- **Dependencies:** Security/operations owners; accepted worker-initiated
+  communication direction.
+- **Status:** Proposed.
+
+### Persistence, queue, and scheduling design — open decision
+
+- **Goal:** Choose durable record/migration, transactional claim, lease/fencing,
+  reconciliation, and scheduling semantics.
+- **Acceptance:** Approved decisions cover idempotency, ordering, recovery,
+  schedule timezones/misfires/overlap, and authorization rechecks. Lease expiry
+  never implies safe retry or resource release.
+- **Dependencies:** PostgreSQL is the agreed persistence technology; queue,
+  scheduler, schema, and ORM choices remain open.
+- **Status:** Proposed.
+
+### Artifact storage and operations design — open decision
+
+- **Goal:** Select storage, access, serving isolation, quotas, retention, backup,
+  and deployment/operations approach.
+- **Acceptance:** Approved decisions define sanitization before upload,
+  verification, authorized access, HTML isolation, retention/deletion, and
+  recovery. No storage or production deployment is claimed.
+- **Dependencies:** Security, data, and operations owners.
+- **Status:** Proposed.
+
+## 3. Synthetic end-to-end execution flow
+
+### Platform flow using synthetic evidence — proposed, no lab
+
+- **Goal:** Exercise submission through queue/claim, event ingestion, and
+  terminal reporting against a synthetic worker boundary.
+- **Acceptance:** Tests cover duplicate and stale messages, ownership, errors,
+  and separate lifecycle, verdict, cleanup, and report outcomes; synthetic
+  evidence is clearly identified and cannot be mistaken for real results. No
+  lab action or worker implementation is added to this repository.
+- **Dependencies:** Milestones 1 and 2; agreed synthetic protocol behavior.
+- **Status:** Proposed.
+
+## 4. Controlled worker integration and execution visibility
+
+### Approved worker integration — proposed
+
+- **Goal:** Integrate the separately owned Automation VM worker through the
+  approved authenticated, worker-initiated interface.
+- **Acceptance:** Joint tests verify compatibility negotiation, identity and
+  lease ownership, durable deduplication, event ordering, cancellation and
+  recovery. Any non-disruptive lab exercise requires separate explicit
+  authorization and safety approval; loss of contact does not trigger retry or
+  release.
+- **Dependencies:** Milestones 1–3; accepted identity/transport and persistence
+  decisions; worker changes and evidence in the framework repository.
+- **Status:** Proposed.
+
+### Execution visibility — proposed
+
+- **Goal:** Show authorized users durable execution and attempt history with
+  progress and uncertainty represented accurately.
+- **Acceptance:** UI/API state is derived from validated persisted evidence;
+  stale events cannot regress current state; cancellation, completion, verdict,
+  cleanup, and report outcomes remain distinct.
+- **Dependencies:** Milestones 2 and 4.
+- **Status:** Proposed.
+
+## 5. Results, logs, and downloads
+
+### Authorized artifact access — proposed
+
+- **Goal:** Make approved results and sanitized artifacts available through the
+  platform.
+- **Acceptance:** Uploads are verified and associated with an authorized
+  execution; list/download access is checked server-side; filenames and content
+  are treated as untrusted. HTML reports remain download-only unless an isolated,
+  reviewed serving origin is approved.
+- **Dependencies:** Artifact decisions in milestone 2; milestone 4 integration
+  evidence; retention and access policy.
+- **Status:** Proposed.
+
+### Results and log viewing — proposed
+
+- **Goal:** Present result dimensions and approved logs without implying a pass
+  from process completion or `EXECUTED`.
+- **Acceptance:** Views distinguish lifecycle, actual verdict, cleanup, report
+  generation, and publishing; sensitive data is redacted and access audited.
+- **Dependencies:** Milestones 4 and 5 artifact/access controls.
+- **Status:** Proposed.
+
+## 6. Scheduling, resource coordination, and later enhancements
+
+### Durable schedules and resource coordination — proposed
+
+- **Goal:** Add authorized one-time/recurring work and safe resource allocation.
+- **Acceptance:** Firing rechecks authorization and creates ordinary durable
+  executions; reservation conflicts, quarantine, operator recovery, timezone,
+  misfire, duplicate, and overlap behavior follow approved decisions. Expired
+  leases alone never free resources.
+- **Dependencies:** Milestone 2 decisions; milestones 4 and 5 execution and
+  recovery evidence.
+- **Status:** Proposed.
+
+### Later enhancements — proposed
+
+- **Goal:** Consider saved profiles, approvals, notifications, comparisons, and
+  TestRail integration after core safety and access controls.
+- **Acceptance:** Each capability has an approved scope, authorization and data
+  handling rules, and tests; TestRail identifiers remain separate from platform
+  execution identity.
+- **Dependencies:** Core milestones and relevant organizational/product
+  decisions.
+- **Status:** Proposed.
+
+See the [architecture](architecture.md), [security requirements](security.md),
+[decisions](decisions/README.md), and [contract status](../contracts/README.md)
+for authoritative boundaries and unresolved details.
