@@ -23,6 +23,11 @@
       "pattern": "^[a-z][a-z0-9._-]{0,127}(?![\\s\\S])",
       "description": "Opaque, non-secret catalogue identifier; never a command, URL, or path. Approval requires server-side lookup."
     },
+    "testcaseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}(?![\\s\\S])",
+      "description": "Catalogue testcase ID, including numeric strings and named cases. Never a path or TestRail execution identity; approval requires catalogue lookup."
+    },
     "gitRevision": {
       "type": "string",
       "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])",
@@ -47,7 +52,7 @@
       "additionalProperties": false,
       "required": ["testcase_id", "vendor", "os"],
       "properties": {
-        "testcase_id": { "$ref": "#/$defs/approvedReference" },
+        "testcase_id": { "$ref": "#/$defs/testcaseId" },
         "vendor": { "$ref": "#/$defs/approvedReference" },
         "os": { "$ref": "#/$defs/approvedReference" }
       }

@@ -15,12 +15,37 @@ Everything below is a requirement for later implementation, not a control claime
 to exist today. Passing mock or contract tests is not security approval, lab
 integration validation or production readiness.
 
+[ADR 0004](decisions/0004-pyats-log-viewer-access.md) records a maintainer-accepted
+beta exception: worker-pull startup of a VM-bound HTTP pyATS viewer opened directly
+by the browser. The owner's accepted risk for that exception, with its controls,
+review date and expiry, is recorded in [ADR 0005](decisions/0005-accepted-risk-beta-lab-viewer.md). Platform authorization gates the startup request, not subsequent
+viewer traffic. Network restrictions and sanitized archives are required; lack of
+TLS and per-user viewer authorization remains a production blocker. This does
+not permit platform SSH, arbitrary commands, or direct device access.
+
 ## Identity and authorization
 
 Use approved corporate OIDC/SSO. Organizational owners must choose the issuer,
 client registration, redirect URIs, group/role mappings, session model, logout,
 token lifetime, MFA requirements and service access policy. Do not invent these
 values. Validate issuer/audience/signatures/expiry and plan key rotation.
+
+The maintainer proposes local Platform VM user accounts for application
+authentication. This is not implemented and does not yet replace the production
+OIDC requirement: account provisioning, application sessions, authorization,
+lockout and revocation need an identity decision. Application accounts are not
+device/TestRail credential profiles and do not authenticate the beta viewer.
+
+A user Settings feature accepting pyATS-encrypted credentials is a maintainer
+proposal requiring a separate design, not an exception to the credential rules
+below. Ciphertext is sensitive credential material, not a non-secret parameter.
+Key ownership, decryption location, storage, transport, access control, rotation
+and deletion must be resolved before implementing collection.
+The agreed direction and unresolved controls are recorded in
+[ADR 0006](decisions/0006-user-credential-provisioning.md). Existing local
+encrypted framework files can be reused, but Git exclusion alone is not
+multi-user isolation or authorization. The current prohibition remains until
+that design explicitly supersedes it and ADR 0005 control C4.
 
 Enforce authorization **server-side** for catalogue access, submissions, schedules,
 cancellation, reservations, history, approvals, administration and every artifact

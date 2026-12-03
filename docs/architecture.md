@@ -58,13 +58,31 @@ The framework repository
 [`sky-uk/gnsp-ip-network-test-automation`](https://github.com/sky-uk/gnsp-ip-network-test-automation)
 owns the execution worker/adapter, pyATS, vendor/OS-specific implementations,
 YAML parameter handling, inventory/testbed generation, reports, archives,
-JSON/CSV summaries, TestRail, and traffic-generator integrations. These existing
-capabilities are context supplied by the project, not verified by inspecting
-framework source. No source copy or local checkout is required here.
+JSON/CSV summaries, TestRail, and traffic-generator integrations. Historical source inspection and gaps are recorded in the
+[contract/framework review](../contracts/contract-framework-review-2026-11-19.md);
+interoperability remains unverified. No source copy or local checkout is required here.
 
 The worker initiates platform connections. Platform responses to claims deliver
-approved jobs over those connections. There is no browser-to-worker/device
+approved jobs over those connections. There is no general browser-to-worker/device
 route, platform-initiated worker connection, or ad hoc platform SSH execution.
+
+The sole beta exception to browser isolation is accepted
+[ADR 0004](decisions/0004-pyats-log-viewer-access.md): the worker pulls a viewer
+request, starts the viewer on its VM interface, and reports a verified URL which
+the platform opens in a new browser window. No platform SSH is introduced.
+The direct HTTP viewer does not inherit platform authentication; this is not
+production-ready access control.
+
+The agreed input UX is to fill or paste `params.yaml`, `trafficgen.yaml` and
+`ai_params.yaml`. Validation, secret exclusion, storage and reference resolution
+still need a contract mapping; raw YAML is not accepted by current job schemas.
+Archive artifacts are browsed/downloaded through the pyATS viewer. Provide
+"Open results" per execution and a general "My results" list of the user's
+authorized executions, each linked to its attempt's archive via worker evidence.
+There is no arbitrary folder browser or combined all-archives viewer.
+The platform displays universal-job `EXECUTED`/`ERROR`
+execution summaries, never testcase pass/fail; actual verdicts belong in the
+native pyATS viewer. These are requirements, not implemented UI features.
 
 ## Current development topology and HTTP surface
 

@@ -2,8 +2,10 @@
 
 **Status: candidate only. Not validated against a real worker.** The platform and
 framework repositories must verify and approve this contract together before
-claiming integration compatibility. The framework source is not assumed to be
-locally available and was not inspected for this increment.
+claiming integration compatibility. A source review against one exact framework
+revision found material mapping gaps; see the
+[joint review record](contract-framework-review-2026-11-19.md). No compatibility
+is claimed.
 
 These Draft 2020-12 JSON Schemas define proposed payloads, **not implemented HTTP
 interfaces**. Claim, renewal, cancellation, negotiation, event acknowledgements
@@ -18,6 +20,9 @@ FastAPI's generated `/api/openapi.json` separately documents only liveness/versi
 | [`v1/worker-event.schema.json`](v1/worker-event.schema.json) | Worker execution/status snapshot with identity and ordering |
 | [`v1/artifact-metadata.schema.json`](v1/artifact-metadata.schema.json) | Artifact identity, association, display metadata and expected checksum |
 | [`v1/common.schema.json`](v1/common.schema.json) | Shared identity, inputs, selection, reproducibility and outcome definitions |
+| [`v1/archive-association.schema.json`](v1/archive-association.schema.json) | Worker-owned final archive association with an execution/attempt |
+| [`v1/viewer-request.schema.json`](v1/viewer-request.schema.json) | Worker-pulled open request using opaque identities only |
+| [`v1/viewer-status.schema.json`](v1/viewer-status.schema.json) | Independent viewer starting/ready/failed/expired/stopped snapshot |
 
 All envelopes require `contract_version: "1.0"` and reject extra properties.
 Shared definitions use `$ref`; `.invalid` `$id` URLs are identifiers, not
@@ -55,6 +60,14 @@ Selection is the combination of catalogue digest, `testcase_id`, `vendor`, `os`
 and requested framework revision. This initial candidate models one selection
 per job, not suite/multi-selection expansion; grouping semantics need later
 agreement without silently changing job identity.
+
+**Candidate revision (2026-11-30):** job `testcase_id` now accepts digit-leading
+strings as well as existing letter-leading IDs, matching numeric framework
+catalogue identifiers. Other approved references are unchanged. This expands
+the wire constraint: previous 1.0-candidate validators reject these numeric
+strings. Version 1.0 remains an unverified pre-stabilization candidate; coordinated
+review is required, not assumed compatibility. See the review record for the
+pinned framework evidence and synthetic positive/negative coverage.
 
 `runtime_inputs` is deliberately narrow: approved `inventory_ref` and
 `parameter_set_ref` identifiers only. No raw YAML, arbitrary parameter map, URL,
@@ -94,6 +107,72 @@ The existing universal-job summary can report **EXECUTED or ERROR**.
 neither a passing testcase nor successful cleanup. Actual pyATS verdicts and
 aggregation rules must be ingested and verified with framework maintainers.
 Until that evidence exists, keep the verdict `unknown`, even for `completed`.
+
+The maintainer's agreed display policy is stricter than the candidate's available
+fields: the platform UI shows universal-job execution summaries (`EXECUTED` /
+`ERROR`), never testcase pass/fail. Actual testcase verdicts are viewed only in
+the native pyATS viewer. Keeping independent outcome fields in the candidate
+does not require displaying them or implementing verdict extraction.
+
+Users will fill or paste `params.yaml`, `trafficgen.yaml` and `ai_params.yaml`
+content in the UI. Mapping validated non-secret content to `parameter_set_ref`
+is not yet specified; this agreement does not make raw YAML a valid job payload.
+Artifact browsing/downloads use the native pyATS viewer, not a separate platform
+file browser. "Open results" per execution and a general "My results" list of
+the user's authorized executions lead to a single-archive viewer, using
+worker-reported execution/attempt-to-archive association. A combined viewer for
+all user archives is not claimed.
+Viewer startup will use worker pull and a direct browser URL for beta under
+[ADR 0004](../docs/decisions/0004-pyats-log-viewer-access.md); its messages are
+defined as candidate payloads below, not implemented worker or browser APIs.
+
+### Archive and viewer candidate additions (2026-12-01)
+
+These are new message kinds under the unverified 1.0 candidate, not additions to
+execution events. Older receivers do not support them; coordinated review and
+explicit capability negotiation are required before delivery. No released
+compatibility is implied and existing execution payload shapes are unchanged.
+
+The worker publishes an `archive-association` only after identifying and verifying
+the final archive, including any launcher repacking. `archive_ref` is an opaque
+UUID, not a path or URL. Association identities and checksum must be immutable;
+conflicting reuse must be rejected, never resolved by selecting the newest ZIP.
+The platform must bind the association to the assigned worker and stored attempt.
+Schema validity alone does not establish that association or sanitize an archive.
+
+An authorized `viewer-request` carries the same context and archive reference,
+a stable request ID, creation time and expiry. Retransmission must not start
+another viewer. Expiry is the session deadline, not permission to stop execution
+or release lab resources. No platform-supplied host, port, path or argv is allowed.
+
+`viewer-status` snapshots carry request/event IDs, context, archive reference,
+worker ID, sequence and observation time. `ready` alone requires URL and expiry;
+`failed` alone requires a fixed error code, not raw process output. Other states
+carry neither a URL nor an error code. State transitions, durable deduplication,
+authenticated worker ownership, association matching, creation/expiry ordering,
+deadline enforcement and sequence handling remain future ingestion requirements.
+The platform must not offer links for non-ready or expired requests, even if an
+old ready event exists. Viewer states never mutate execution outcomes.
+
+The pure backend `validate_viewer_url` helper enforces an explicitly configured
+scheme, exact host and allowed ports, and accepts only canonical root URLs without
+userinfo, query, fragments or embedded tokens. It performs no network requests.
+Callers must authorize access, validate the message and ownership, and enforce
+expiry before using it. It is not yet wired to an endpoint or frontend; no
+authentication, durable request storage, worker polling or execution listing
+exists. Port ranges and session limits are not silently defaulted.
+
+The pure `validate_ready_viewer` helper additionally compares a schema-validated
+status snapshot with a trusted request and worker/archive assignment. It rejects
+mismatched request, execution, attempt, correlation, archive or worker identities;
+non-ready states; missing URLs/deadlines; naive timestamps; future observations;
+expired sessions; and deadlines exceeding the request's expiry. It then applies
+the URL policy above. Typed snapshots are internal inputs, not wire parsers.
+The caller must validate wire schemas, establish the trusted archive/worker
+binding, authorize the user, and choose the latest durably ordered status first.
+The helper is not an ingestion state machine, authentication or replay defense.
+Offline tests map the shared synthetic archive/request/status fixtures into
+these checks; they do not execute framework code or contact a viewer.
 
 `completed` means execution has finished, not that tests passed, restoration
 succeeded, reports were generated, or publishing finished. `interrupted` means
@@ -234,3 +313,7 @@ that do not alter validation/meaning can retain the version.
 The next integration milestone should use synthetic work and messages first,
 not live network actions. Worker code and framework changes remain in the
 automation repository.
+
+## Testcase catalogue
+
+`v1/testcase-catalogue.schema.json` is the platform-side schema for the framework-generated `testcase_list.json` (display/selection metadata only; not a worker message). It rejects non-empty `issues`, dirty worktrees, non-SHA revisions, unexpected entry fields and path/parameter values outside the expected patterns. It is unverified and does not establish framework compatibility.

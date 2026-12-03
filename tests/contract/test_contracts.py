@@ -1,12 +1,21 @@
 import json
 from copy import deepcopy
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urljoin
+from uuid import UUID
 
 import pytest
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 from referencing.exceptions import NoSuchResource, Unresolvable
+
+from network_test_platform.viewer import (
+    ViewerRequest,
+    ViewerStatus,
+    ViewerTarget,
+    validate_ready_viewer,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = {
@@ -69,6 +78,26 @@ def test_positive_fixtures(name):
     validator(name).validate(VALID[name])
 
 
+@pytest.mark.parametrize("testcase_id", ["9000001", "synthetic_case", "synthetic-connectivity"])
+def test_numeric_and_named_testcase_selections(testcase_id):
+    message = deepcopy(VALID["execution-job"])
+    message["testcase"]["testcase_id"] = testcase_id
+    validator("execution-job").validate(message)
+
+
+def test_synthetic_catalogue_selections_are_valid_job_selections():
+    for vendor, operating_systems in VALID["testcase-catalogue"]["vendors"].items():
+        for os_name, entries in operating_systems.items():
+            for entry in entries:
+                message = deepcopy(VALID["execution-job"])
+                message["testcase"] = {
+                    "testcase_id": entry["testcase_id"],
+                    "vendor": vendor,
+                    "os": os_name,
+                }
+                validator("execution-job").validate(message)
+
+
 @pytest.mark.parametrize("case", INVALID, ids=lambda case: case["name"])
 def test_negative_fixtures(case):
     message = deepcopy(VALID[case["base"]])
@@ -91,7 +120,18 @@ def test_negative_fixtures(case):
     ), [error.message for error in errors]
 
 
-@pytest.mark.parametrize("name", ["execution-job", "worker-event", "artifact-metadata"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "execution-job",
+        "worker-event",
+        "artifact-metadata",
+        "testcase-catalogue",
+        "archive-association",
+        "viewer-request",
+        "viewer-status",
+    ],
+)
 def test_every_envelope_required_field_is_enforced(name):
     for field in SCHEMAS[name]["required"]:
         message = deepcopy(VALID[name])
@@ -114,3 +154,94 @@ def test_legacy_summary_does_not_establish_a_test_verdict(summary):
     message["status"]["framework_summary"] = summary
     validator("worker-event").validate(message)
     assert message["status"]["verdict"] == "unknown"
+
+
+@pytest.mark.parametrize("state", ["starting", "ready", "failed", "expired", "stopped"])
+def test_viewer_states_and_state_specific_fields(state):
+    message = deepcopy(VALID["viewer-status"])
+    message["state"] = state
+    if state != "ready":
+        del message["url"]
+        del message["expires_at"]
+    if state == "failed":
+        message["error_code"] = "startup_failed"
+    validator("viewer-status").validate(message)
+    if state == "ready":
+        for field in ("url", "expires_at"):
+            missing = deepcopy(message)
+            del missing[field]
+            assert not validator("viewer-status").is_valid(missing)
+    else:
+        message["url"] = VALID["viewer-status"]["url"]
+        assert not validator("viewer-status").is_valid(message)
+
+
+@pytest.mark.parametrize(
+    ("name", "field", "value"),
+    [
+        ("archive-association", "archive_ref", "../synthetic.zip"),
+        ("archive-association", "size_bytes", 0),
+        ("archive-association", "path", "/synthetic/archive.zip"),
+        ("viewer-request", "command", "synthetic-command"),
+        ("viewer-request", "host", "viewer.example.invalid"),
+        ("viewer-status", "url", "javascript:synthetic"),
+        ("viewer-status", "url", "http://viewer.example.invalid:8080/?token=synthetic"),
+        ("viewer-status", "url", "http://viewer.example.invalid:8080/../archive"),
+        ("viewer-status", "error_code", "startup_failed"),
+        ("viewer-status", "state", "passed"),
+        ("viewer-status", "sequence", 0),
+    ],
+)
+def test_invalid_archive_and_viewer_messages(name, field, value):
+    message = deepcopy(VALID[name])
+    message[field] = value
+    assert not validator(name).is_valid(message)
+
+
+def test_failed_viewer_requires_a_safe_error_code():
+    message = deepcopy(VALID["viewer-status"])
+    message["state"] = "failed"
+    del message["url"]
+    del message["expires_at"]
+    assert not validator("viewer-status").is_valid(message)
+    message["error_code"] = "/synthetic/private/path"
+    assert not validator("viewer-status").is_valid(message)
+
+
+def test_synthetic_archive_request_and_status_map_to_a_validated_link():
+    association = VALID["archive-association"]
+    request = VALID["viewer-request"]
+    status = VALID["viewer-status"]
+    for name in ("archive-association", "viewer-request", "viewer-status"):
+        validator(name).validate(VALID[name])
+    assert association["context"] == request["context"] == status["context"]
+    assert association["archive_ref"] == request["archive_ref"] == status["archive_ref"]
+    assert association["worker_id"] == status["worker_id"]
+    target = ViewerTarget(
+        execution_id=UUID(association["context"]["execution_id"]),
+        attempt_id=UUID(association["context"]["attempt_id"]),
+        correlation_id=UUID(association["context"]["correlation_id"]),
+        archive_ref=UUID(association["archive_ref"]),
+        worker_id=association["worker_id"],
+    )
+    link = validate_ready_viewer(
+        ViewerRequest(
+            request_id=UUID(request["request_id"]),
+            target=target,
+            created_at=datetime.fromisoformat(request["created_at"]),
+            expires_at=datetime.fromisoformat(request["expires_at"]),
+        ),
+        ViewerStatus(
+            request_id=UUID(status["request_id"]),
+            target=target,
+            state=status["state"],
+            occurred_at=datetime.fromisoformat(status["occurred_at"]),
+            expires_at=datetime.fromisoformat(status["expires_at"]),
+            url=status["url"],
+        ),
+        now=datetime.fromisoformat("2026-01-01T10:01:02Z"),
+        allowed_host="viewer.example.invalid",
+        allowed_ports=frozenset({8080}),
+        allowed_scheme="http",
+    )
+    assert link == status["url"]

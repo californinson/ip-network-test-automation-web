@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.network-test-platform.invalid/v1/archive-association.schema.json",
+  "title": "Execution archive association - unverified candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "context", "worker_id", "archive_ref", "created_at", "size_bytes", "checksum"],
+  "properties": {
+    "contract_version": { "$ref": "common.schema.json#/$defs/contractVersion" },
+    "context": { "$ref": "common.schema.json#/$defs/executionContext" },
+    "worker_id": { "$ref": "common.schema.json#/$defs/approvedReference" },
+    "archive_ref": { "$ref": "common.schema.json#/$defs/uuid" },
+    "created_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "size_bytes": { "type": "integer", "minimum": 1 },
+    "checksum": { "$ref": "common.schema.json#/$defs/checksum" }
+  },
+  "description": "Worker-owned opaque reference to the final verified archive for an attempt. Never a path or proof of testcase verdict, cleanup, sanitization or publication."
+}

@@ -28,7 +28,12 @@
   { "name": "invalid-checksum", "base": "artifact-metadata", "path": ["checksum", "value"], "operation": "replace", "value": "abc", "validator": "pattern", "error_path": ["checksum", "value"] },
   { "name": "unsupported-checksum-algorithm", "base": "artifact-metadata", "path": ["checksum", "algorithm"], "operation": "replace", "value": "md5", "validator": "const", "error_path": ["checksum", "algorithm"] },
   { "name": "unrestricted-runtime-parameter", "base": "execution-job", "path": ["runtime_inputs", "unexpected"], "operation": "add", "value": "synthetic-unapproved-value", "validator": "additionalProperties", "error_path": ["runtime_inputs"] },
+  { "name": "raw-case-parameters-are-not-runtime-references", "base": "execution-job", "path": ["runtime_inputs", "parameters"], "operation": "add", "value": { "synthetic": true }, "validator": "additionalProperties", "error_path": ["runtime_inputs"] },
+  { "name": "unapproved-script-override", "base": "execution-job", "path": ["testcase", "script"], "operation": "add", "value": "../synthetic-test.py", "validator": "additionalProperties", "error_path": ["testcase"] },
   { "name": "path-in-testcase", "base": "execution-job", "path": ["testcase", "testcase_id"], "operation": "replace", "value": "../synthetic-test.py", "validator": "pattern", "error_path": ["testcase", "testcase_id"] },
+  { "name": "numeric-testcase-id-must-be-a-string", "base": "execution-job", "path": ["testcase", "testcase_id"], "operation": "replace", "value": 9000001, "validator": "type", "error_path": ["testcase", "testcase_id"] },
+  { "name": "newline-in-numeric-testcase-id", "base": "execution-job", "path": ["testcase", "testcase_id"], "operation": "replace", "value": "9000001\n", "validator": "pattern", "error_path": ["testcase", "testcase_id"] },
+  { "name": "empty-testcase-id", "base": "execution-job", "path": ["testcase", "testcase_id"], "operation": "replace", "value": "", "validator": "pattern", "error_path": ["testcase", "testcase_id"] },
   { "name": "mutable-framework-revision", "base": "execution-job", "path": ["requested_framework_revision"], "operation": "replace", "value": "main", "validator": "pattern", "error_path": ["requested_framework_revision"] },
   { "name": "malformed-catalogue-digest", "base": "execution-job", "path": ["reproducibility", "catalogue_sha256"], "operation": "replace", "value": "invalid", "validator": "pattern", "error_path": ["reproducibility", "catalogue_sha256"] },
   { "name": "missing-vendor-context", "base": "execution-job", "path": ["testcase", "vendor"], "operation": "remove", "validator": "required", "error_path": ["testcase"] },
@@ -37,5 +42,11 @@
   { "name": "newline-in-media-type", "base": "artifact-metadata", "path": ["media_type"], "operation": "replace", "value": "text/html\n", "validator": "pattern", "error_path": ["media_type"] },
   { "name": "newline-in-approved-reference", "base": "execution-job", "path": ["runtime_inputs", "inventory_ref"], "operation": "replace", "value": "synthetic-lab\n", "validator": "pattern", "error_path": ["runtime_inputs", "inventory_ref"] },
   { "name": "unsupported-artifact-kind", "base": "artifact-metadata", "path": ["kind"], "operation": "replace", "value": "executable", "validator": "enum", "error_path": ["kind"] },
-  { "name": "unsupported-event-type", "base": "worker-event", "path": ["type"], "operation": "replace", "value": "execution.run", "validator": "const", "error_path": ["type"] }
+  { "name": "unsupported-event-type", "base": "worker-event", "path": ["type"], "operation": "replace", "value": "execution.run", "validator": "const", "error_path": ["type"] },
+  {"name": "catalogue-with-issues", "base": "testcase-catalogue", "path": ["issues"], "operation": "replace", "value": [{"testcase_id": "x"}], "validator": "maxItems", "error_path": ["issues"]},
+  {"name": "catalogue-from-dirty-worktree", "base": "testcase-catalogue", "path": ["dirty"], "operation": "add", "value": true, "validator": "const", "error_path": ["dirty"]},
+  {"name": "catalogue-revision-not-a-full-sha", "base": "testcase-catalogue", "path": ["framework_revision"], "operation": "replace", "value": "main", "validator": "pattern", "error_path": ["framework_revision"]},
+  {"name": "catalogue-path-traversal", "base": "testcase-catalogue", "path": ["vendors", "examplevendor", "exampleos", 0, "path"], "operation": "replace", "value": "testcases/../../etc/passwd_testcase.py", "validator": "pattern", "error_path": ["vendors", "examplevendor", "exampleos", 0, "path"]},
+  {"name": "catalogue-unknown-entry-field-such-as-script-override", "base": "testcase-catalogue", "path": ["vendors", "examplevendor", "exampleos", 0, "script"], "operation": "add", "value": "/tmp/x.py", "validator": "additionalProperties", "error_path": ["vendors", "examplevendor", "exampleos", 0]},
+  {"name": "catalogue-parameter-name-with-value", "base": "testcase-catalogue", "path": ["vendors", "examplevendor", "exampleos", 0, "required_parameters"], "operation": "replace", "value": ["password=secret"], "validator": "pattern", "error_path": ["vendors", "examplevendor", "exampleos", 0, "required_parameters", 0]}
 ]

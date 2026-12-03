@@ -4,6 +4,10 @@
 
 **Date:** 2026-11-19
 
+**Partially superseded:** [ADR 0004](0004-pyats-log-viewer-access.md) permits
+direct browser access to the worker-started pyATS viewer for beta only.
+Worker control remains worker-initiated; platform SSH remains prohibited.
+
 ## Context
 
 The Automation VM owns privileged lab access and the framework releases

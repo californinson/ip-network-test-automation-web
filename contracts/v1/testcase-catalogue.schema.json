@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.network-test-platform.invalid/v1/testcase-catalogue.schema.json",
+  "title": "Framework testcase catalogue (testcase_list.json) - unverified platform-side consumer schema",
+  "description": "Describes what the platform will accept when pulling the framework-generated inventory. Catalogue entries are display/selection metadata only: paths are never used to locate or run files, and parameter names carry no values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "framework_revision", "framework_version", "issues", "vendors"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "framework_revision": { "type": "string", "pattern": "^[0-9a-f]{40}(?![\\s\\S])" },
+    "framework_version": { "type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z._+-]{0,63}(?![\\s\\S])" },
+    "dirty": { "const": false, "description": "A catalogue generated from a dirty worktree is not accepted." },
+    "issues": { "type": "array", "maxItems": 0, "description": "A catalogue with generator issues is not accepted." },
+    "vendors": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9_]{1,64}(?![\\s\\S])" },
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": { "pattern": "^[a-z0-9_]{1,64}(?![\\s\\S])" },
+        "additionalProperties": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/entry" } }
+      }
+    }
+  },
+  "$defs": {
+    "parameterName": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.<>-]{0,199}(?![\\s\\S])" },
+    "parameterNames": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/parameterName" } },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["testcase_id", "path", "required_parameters", "optional_parameters"],
+      "properties": {
+        "testcase_id": { "type": "string", "pattern": "^[A-Za-z0-9_]{1,100}(?![\\s\\S])" },
+        "path": {
+          "type": "string",
+          "pattern": "^testcases/[a-z0-9_]+/[a-z0-9_]+/[A-Za-z0-9_]+_testcase\\.py(?![\\s\\S])"
+        },
+        "required_parameters": { "$ref": "#/$defs/parameterNames" },
+        "optional_parameters": { "$ref": "#/$defs/parameterNames" }
+      }
+    }
+  }
+}

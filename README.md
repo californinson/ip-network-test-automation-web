@@ -13,7 +13,7 @@ This is a runnable **foundation**, not an execution service:
 | --- | --- |
 | React UI with real API connectivity, loading, timeout, and error states | Execution, scheduling, queue, permissions, history |
 | FastAPI `GET /api/health/live` and `GET /api/version` | PostgreSQL persistence, authentication, worker interfaces |
-| Candidate JSON Schemas and synthetic offline tests | Lab connectivity, artifact upload/download, TestRail |
+| Candidate JSON Schemas, pure viewer validation helpers and synthetic offline tests | Lab connectivity, artifact upload/download, TestRail |
 | Frontend/backend checks and CI | Production deployment and integration compatibility |
 
 Liveness means only that the API process responds. It does **not** establish
@@ -35,13 +35,15 @@ The separate [`sky-uk/gnsp-ip-network-test-automation`](https://github.com/sky-u
 repository owns the worker/adapter, pyATS execution, vendor-specific tests,
 inventory/testbeds, reports, and lab/device credentials on the **Automation VM**.
 No framework code or worker implementation is copied here. Workers will initiate
-authenticated connections to the platform; browsers never contact the Automation
-VM or devices, and the platform does not initiate ad hoc SSH commands.
+authenticated connections to the platform. Browsers never contact devices; the
+sole planned beta exception for direct Automation VM access is the pyATS viewer
+under [ADR 0004](docs/decisions/0004-pyats-log-viewer-access.md) and conditional
+[ADR 0005](docs/decisions/0005-accepted-risk-beta-lab-viewer.md). No platform SSH.
 
 The repositories release independently. Contract **1.0 is an unverified candidate**,
-not evidence of compatibility with the framework. Its source was not inspected
-for this increment; assumptions requiring joint verification are recorded in the
-[contract documentation](contracts/README.md).
+not evidence of compatibility with the framework. Historical source comparisons
+and unresolved mappings are recorded in the [contract review](contracts/contract-framework-review-2026-11-19.md)
+and [contract documentation](contracts/README.md).
 
 ## Quick start
 
@@ -148,8 +150,14 @@ a test setup, not a production deployment.
 | [`docs/security.md`](docs/security.md) | Security requirements, production blockers, organizational decisions |
 | [`docs/development.md`](docs/development.md) | Exact setup, configuration, lint, type-check, test, and build commands |
 | [`docs/decisions/`](docs/decisions/README.md) | Accepted architectural decisions versus proposed implementation details |
-| [`.github/copilot-instructions.md`](.github/copilot-instructions.md) | Contributor guardrails |
+| [`.github/copilot-instructions.md`](.github/copilot-instructions.md) | Repository-wide contributor guardrails |
+| [`docs/next-steps.md`](docs/next-steps.md) | Active development checkpoint and blockers |
+| [`docs/copilot-workflow.md`](docs/copilot-workflow.md), `.github/prompts/` | Repeatable development and handoff workflows |
+| [`docs/session-log/`](docs/session-log/README.md) | Historical development sessions |
 | `.github/workflows/ci.yml` | The documented checks only; no deployment or secrets |
+
+For every new development chat, start with [the active checkpoint](docs/next-steps.md)
+and the [resume-session prompt](.github/prompts/resume-session.prompt.md).
 
 The smallest next milestone is a joint, synthetic contract-verification exercise
 with the framework maintainers, resolving testcase discovery and verdict/cleanup

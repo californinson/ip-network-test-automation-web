@@ -4,6 +4,10 @@
 
 **Date:** 2026-11-19
 
+**Partially superseded:** [ADR 0004](0004-pyats-log-viewer-access.md) permits
+direct browser access to the worker-started pyATS viewer for beta only.
+All other repository, credential and execution boundaries remain unchanged.
+
 ## Context
 
 An existing Python/pyATS framework already executes vendor-specific tests and

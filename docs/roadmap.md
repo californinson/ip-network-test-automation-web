@@ -1,5 +1,8 @@
 # Platform roadmap
 
+For the active stage, exact snapshot context and next actions, see
+[the development checkpoint](next-steps.md).
+
 This roadmap reflects the documented state of this repository. `Done` means
 implemented and evidenced here; it does not imply framework compatibility or
 production readiness. `Proposed` work is not implemented. Contract 1.0 remains an
@@ -26,6 +29,18 @@ unverified candidate. No milestone authorizes lab execution by itself.
   versioned contract changes and compatibility guidance. No lab execution.
 - **Dependencies:** Framework maintainers; runnable foundation.
 - **Status:** Proposed.
+- **Review evidence:** [Contract/framework comparison](../contracts/contract-framework-review-2026-11-19.md);
+  framework main / 7.4.0 is the agreed baseline. Input UX, execution-summary-only
+  display and per-execution viewer navigation via "My results" are agreed; beta viewer direction is
+  accepted in ADR 0004. Compatibility evidence and final acceptance remain pending.
+  Execution interfaces re-reviewed at main `03a847451c1e0ffc7a9c6a04a842392183b6d0d9`
+  are unchanged from the historical comparison. Numeric testcase-ID constraints
+  were corrected with synthetic coverage. Input/credential delivery, viewer
+  message mapping and framework-side synthetic evidence remain blockers; no
+  later milestone implementation has started.
+  Candidate archive/viewer schemas and offline URL-policy validation were added
+  for item 1; there is still no viewer UI/API or worker transport implementation.
+  Credential provisioning controls are proposed in ADR 0006, not implemented.
 
 ## 2. Production architecture decisions
 
@@ -126,11 +141,29 @@ unverified candidate. No milestone authorizes lab execution by itself.
 ### Results and log viewing — proposed
 
 - **Goal:** Present result dimensions and approved logs without implying a pass
-  from process completion or `EXECUTED`.
-- **Acceptance:** Views distinguish lifecycle, actual verdict, cleanup, report
-  generation, and publishing; sensitive data is redacted and access audited.
-- **Dependencies:** Milestones 4 and 5 artifact/access controls.
+  from process completion or `EXECUTED`. For an authorized execution, provide
+  **Open results** for its exact archive and **My results** for the user's
+  authorized execution list. The worker starts the pyATS viewer only after a
+  worker-pulled request; the platform validates its status and URL.
+- **Acceptance:** The platform lists only executions the user is authorized to
+  view and binds each viewer request to its execution, attempt, worker and
+  framework-reported archive association. The framework-owned adapter starts
+  `pyats logs view` for that exact archive, reports ready/failure/expiry and
+  manages the viewer process lifetime. The platform never selects an archive by
+  recency, supplies a path/command, or connects to the Automation VM over SSH.
+  Views show universal-job `EXECUTED`/`ERROR` summaries, not testcase pass/fail;
+  actual testcase results remain in the pyATS viewer. Viewer states do not alter
+  execution, verdict, cleanup or report outcomes. Access is authorized and
+  audited; beta network and viewer-risk controls in ADR 0005 apply.
+- **Dependencies:** Milestone 2 authentication/worker transport and artifact
+  access decisions; milestone 4 archive association and worker evidence.
 - **Status:** Proposed.
+- **Implementation sequencing:** Goal 1 (exact execution/attempt-to-archive
+  association) is framework-owned prerequisite work. Goal 2 (start and manage the
+  viewer for that association) is a framework-owned adapter consumed by this
+  web-app feature. Defer platform API/UI implementation until authentication,
+  persistence and worker transport are available. See
+  [viewer requirements](features/pyats-log-viewer.md).
 
 ## 6. Scheduling, resource coordination, and later enhancements
 
