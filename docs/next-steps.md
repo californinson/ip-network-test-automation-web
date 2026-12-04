@@ -1,9 +1,9 @@
 # Next steps — active development checkpoint
 
-**Last updated:** 2026-12-04 (working-tree review)
+**Last updated:** 2026-12-04 (explicit catalogue cleanliness)
 **Milestone:** 1 — joint framework and contract verification (synthetic only)
 **Active stage:** offline candidate mapping and validation; framework-side evidence pending
-**Web snapshot:** `feature/platform-foundation` / `964052de56f7d7d6b9cff43d8258e8071e2bb214` (HEAD at review start, equal to `origin/feature/platform-foundation`; not a clean validated release)
+**Web snapshot:** `feature/platform-foundation` / `45de01c4598cfdbaa39d8988c98f05dbc7e30ece` (HEAD at this task's start, equal to `origin/feature/platform-foundation`; candidate contract changes remain unverified)
 **Worker contract:** 1.0 candidate, compatibility unverified
 
 Read this file first at session start. Verify branch, HEAD, working tree and the
@@ -15,10 +15,12 @@ relevant source before relying on it. Update it at handoff; append history to
 
 Preserve the existing candidate contract/viewer work and finish milestone 1's
 joint synthetic evidence before starting persistence or operational features.
-At review start, the branch was at the snapshot above, with no staged or
-unstaged tracked changes and 19 untracked files. This checkpoint was corrected
-after the review; no application or contract behavior was changed. The owner
-must decide how to retain and commit the untracked baseline. Release and
+At this task's start, the branch was at the snapshot above, with no staged or
+unstaged tracked changes and 17 untracked files. The catalogue candidate now
+requires explicit `dirty: false`; this is a candidate wire-constraint change,
+not evidence that the framework generator reports cleanliness correctly.
+Framework-side support and compatibility remain unverified. The owner must
+decide how to retain and commit the other untracked baseline. Release and
 compatibility evidence must identify exact source revisions.
 
 ## Implemented versus planned
@@ -81,8 +83,9 @@ compatibility evidence must identify exact source revisions.
 - 2026-12-03: 154 focused viewer/contract tests passed using available Python
   3.13.5, not the required Python 3.12; command (from root):
   `PYTHONPATH=backend/src python -m pytest -q backend/tests/test_viewer.py tests/contract`.
-- Those tests were recorded from the earlier repository context review and were
-  not rerun during this close-session task.
+- 2026-12-04: `backend/.venv/bin/python -m pytest -q tests/contract` from root:
+  103 passed using Python 3.12.4. This verifies offline schema/fixture behavior,
+  not framework-side support or compatibility.
 - Full API collection attempted but blocked by missing installed package
   metadata. Pinned dependencies, lint/format/type checks, full frontend suite,
   builds and lab integration are not verified by this review. Prior results in

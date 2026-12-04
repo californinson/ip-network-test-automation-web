@@ -316,4 +316,4 @@ automation repository.
 
 ## Testcase catalogue
 
-`v1/testcase-catalogue.schema.json` is the platform-side schema for the framework-generated `testcase_list.json` (display/selection metadata only; not a worker message). It rejects non-empty `issues`, dirty worktrees, non-SHA revisions, unexpected entry fields and path/parameter values outside the expected patterns. It is unverified and does not establish framework compatibility.
+`v1/testcase-catalogue.schema.json` is the platform-side schema for the framework-generated `testcase_list.json` (display/selection metadata only; not a worker message). It requires `dirty: false`; a dirty or unavailable worktree-cleanliness status must not produce an accepted catalogue. The field is provenance reported by the generator, not something JSON Schema can independently verify. This makes clean provenance explicit in the candidate and rejects older candidate catalogues that omit the field. The schema also rejects non-empty `issues`, non-SHA revisions, unexpected entry fields and path/parameter values outside the expected patterns. It is unverified and does not establish framework compatibility.

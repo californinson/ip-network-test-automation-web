@@ -5,7 +5,7 @@
   "description": "Describes what the platform will accept when pulling the framework-generated inventory. Catalogue entries are display/selection metadata only: paths are never used to locate or run files, and parameter names carry no values.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "framework_revision", "framework_version", "issues", "vendors"],
+  "required": ["schema_version", "framework_revision", "framework_version", "dirty", "issues", "vendors"],
   "properties": {
     "schema_version": { "const": "1.0" },
     "framework_revision": { "type": "string", "pattern": "^[0-9a-f]{40}(?![\\s\\S])" },
