@@ -1,9 +1,9 @@
 # Next steps — active development checkpoint
 
-**Last updated:** 2026-12-03 (close-session handoff)
+**Last updated:** 2026-12-04 (working-tree review)
 **Milestone:** 1 — joint framework and contract verification (synthetic only)
 **Active stage:** offline candidate mapping and validation; framework-side evidence pending
-**Web snapshot:** `feature/platform-foundation` / `6602c90907839aa0914a01ca6ba0f63cf5112fa5` (HEAD at export, with local changes; not a clean validated release)
+**Web snapshot:** `feature/platform-foundation` / `964052de56f7d7d6b9cff43d8258e8071e2bb214` (HEAD at review start, equal to `origin/feature/platform-foundation`; not a clean validated release)
 **Worker contract:** 1.0 candidate, compatibility unverified
 
 Read this file first at session start. Verify branch, HEAD, working tree and the
@@ -15,11 +15,10 @@ relevant source before relying on it. Update it at handoff; append history to
 
 Preserve the existing candidate contract/viewer work and finish milestone 1's
 joint synthetic evidence before starting persistence or operational features.
-This close-session task performed read-only review only; it did not implement
-an additional feature or change the candidate behavior. The supplied snapshot
-contains staged, unstaged and untracked changes, including paths with both
-staged and unstaged edits. No changes were staged, committed, stashed or reverted.
-The owner must decide how to retain and commit the baseline. Release and
+At review start, the branch was at the snapshot above, with no staged or
+unstaged tracked changes and 19 untracked files. This checkpoint was corrected
+after the review; no application or contract behavior was changed. The owner
+must decide how to retain and commit the untracked baseline. Release and
 compatibility evidence must identify exact source revisions.
 
 ## Implemented versus planned
@@ -36,8 +35,10 @@ compatibility evidence must identify exact source revisions.
 
 ## Ordered next actions
 
-1. Review staged/unstaged/untracked changes and the context-only patch. Owner
-   decides how to preserve/commit the baseline; do not auto-stage or stash.
+1. Owner decides whether/how to commit the reviewed untracked work, keeping
+   Copilot context-management files separate from application/contract changes.
+   The unreferenced `copilot_workflow.png` was not assigned to a commit. Do not
+   auto-stage or stash.
 2. Run the exact pinned CI checks in [development.md](development.md#checks-used-by-ci)
    locally or in approved CI; record commands, revisions and results.
 3. Agree synthetic protocol, archive association evidence and non-secret input
