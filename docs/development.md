@@ -205,10 +205,12 @@ Document semantic limitations and explicitly flag breaking changes. Published
 versions must not be edited in place; a candidate change is not verified
 compatibility until both repositories test and approve it.
 
-The existing tests check required fields, unsupported versions, malformed
-IDs/timestamps, invalid states, artifact metadata, unknown outcomes and the
-distinction between `EXECUTED` and actual verdicts. They do not execute Python
-testcases, validate real checksum bytes, implement deduplication or enforce lease
+The tests also validate runtime-input manifest shape and use synthetic YAML
+content to exercise exact-byte digests, safe parsing, authorization/attempt
+binding, credential exclusion, and isolated temporary materialization. These
+helpers are test-only, with deliberately small synthetic YAML resource limits;
+they are not production resolution, persistence, or worker code. The tests do
+not execute Python testcases, implement deduplication, or enforce lease
 ownership/state transitions.
 
 ## Offline versus integration evidence

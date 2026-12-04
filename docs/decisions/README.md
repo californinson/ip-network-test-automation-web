@@ -8,6 +8,7 @@
 | [0004](0004-pyats-log-viewer-access.md) | Accepted (beta) | Worker-pull viewer startup and direct browser access; partial supersession of 0001/0002 |
 | [0005](0005-accepted-risk-beta-lab-viewer.md) | Accepted (beta risk) | Accepted security risk for the beta viewer, with controls, review and expiry dates |
 | [0006](0006-user-credential-provisioning.md) | Proposed | Settings-based worker-pulled credential provisioning with user isolation |
+| [0007](0007-runtime-input-snapshots.md) | Accepted (implementation deferred) | Immutable runtime-input snapshots and worker-local credentials |
 
 **Accepted does not mean implemented.** Each ADR distinguishes accepted
 architecture from proposed details. In particular, accepting versioned contracts

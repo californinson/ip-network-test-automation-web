@@ -198,7 +198,7 @@ owner. They are not authorization to modify this repository or run lab tests.
 | Area | Required framework-side change or synthetic verification |
 | --- | --- |
 | Catalogue and selection | Update/test the generator to report truthful `dirty: false`, generator revision and framework source revision; validate its real output at the exact pinned framework revision. Add synthetic clean/dirty/error cases. Verify selected IDs resolve only through catalogue `(testcase_id, vendor, os)` entries; reject unknown entries and script/path overrides. |
-| Runtime inputs | Agree how one immutable `parameter_set_ref` represents `params.yaml` and optional `trafficgen.yaml` / `ai_params.yaml`, and how the inventory reference is resolved. Add synthetic-only validation/materialization and digest checks, including omitted optional files and forbidden path/endpoint/command overrides. Keep device credentials and credential-bearing testbeds local; do not use real credentials. |
+| Runtime inputs | ADR 0007 now defines immutable `parameter_set_ref` / `inventory_ref` semantics and test-only platform validation. Framework-side synthetic verification remains required for manifest and content digests, exact attempt association, input presence/default behavior, authorization, isolated materialization, and fail-closed preparation errors. Keep device/TestRail credentials local; traffic-generator credential resolution and required-input catalogue metadata remain unresolved. Do not use real credentials. |
 | Revision/environment | Before invocation, compare the requested immutable revision and approved environment with the installed framework; reject unavailable/mismatched values before testcase execution. Emit the observed revision/environment on status evidence. Test matching and mismatch cases synthetically; keep catalogue-generation revision distinct from execution revision. |
 | Execution identity/status | Implement a worker adapter that preserves `job_id`, execution/attempt/correlation IDs and assignment identity; add a durable synthetic journal/event producer with stable event IDs and monotonic sequence across restart, duplicate delivery, replay and out-of-order cases. Map only the existing `EXECUTED`/`ERROR` summary; leave testcase verdict `unknown` and cleanup `unknown` unless separate evidence supports them. Worker authentication and lease/transport semantics still require their own agreed design. |
 | Cleanup and cancellation | Add framework-owned evidence for cleanup/restoration, termination and cancellation rather than inferring them from process exit or summary labels. Synthetic success/failure/unknown cases must keep lifecycle, verdict and cleanup independent; no live lab action is needed for these tests. |
@@ -209,3 +209,29 @@ owner. They are not authorization to modify this repository or run lab tests.
 Viewer operation with lab data remains separately gated: ADR 0005 C2 workstation
 access and C5 session limits/port range require owner confirmation, and no
 framework-side synthetic result satisfies those controls.
+
+### Runtime-input mapping decision (2026-12-04)
+
+The owner accepted [ADR 0007](../docs/decisions/0007-runtime-input-snapshots.md).
+The supplied Automation Framework checkout was at
+`6fd05a9563d2a7e9abc301906a3129f810af67d6`; the reviewed execution and input
+source files were unchanged from the agreed baseline
+`03a847451c1e0ffc7a9c6a04a842392183b6d0d9`. This read-only source review
+confirms that `params.yaml` is required, traffic-generator configuration is
+optional and injected only for listed cases, and AI parameters are optional
+global defaults. It also confirms strict duplicate-key YAML parsing and
+worker-local testbed construction from credential-free inventory plus local
+credentials. Documentation examples show traffic-generator provider credentials
+inline in `trafficgen.yaml`; the reviewed source does not establish a local
+secret-reference mechanism.
+
+ADR 0007 defines `parameter_set_ref` as an authorized immutable snapshot
+reference, `parameter_set_sha256` as the digest of its canonical manifest, and
+`inventory_ref` as an immutable credential-free inventory reference. Existing
+candidate fields suffice; no schema change was made. Before compatibility can be
+claimed, framework-side synthetic evidence must verify the manifest and file
+digests, input presence and validation semantics, exact attempt association,
+authorization, private materialization, and fail-closed pre-execution behavior.
+Required traffic-generator input metadata and a worker-local secret-resolution
+path remain blockers. No framework code was changed or executed, and no live
+network test was run.

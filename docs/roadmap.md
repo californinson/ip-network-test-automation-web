@@ -41,6 +41,13 @@ unverified candidate. No milestone authorizes lab execution by itself.
   Candidate archive/viewer schemas and offline URL-policy validation were added
   for item 1; there is still no viewer UI/API or worker transport implementation.
   Credential provisioning controls are proposed in ADR 0006, not implemented.
+  Runtime-input reference and immutable snapshot semantics were accepted in
+  ADR 0007 without changing the execution-job message shape. Framework-side
+  evidence remains pending, including required traffic-generator input metadata
+  and a worker-local credential resolution path. A separately authorized
+  contract-level follow-up added supplementary manifest schemas, synthetic
+  fixtures, and test-only validation/materialization evidence; no production
+  persistence, transport, frontend, or worker implementation is included.
 
 ## 2. Production architecture decisions
 

@@ -1,9 +1,9 @@
 # Next steps — active development checkpoint
 
-**Last updated:** 2026-12-04 (contract mapping review)
+**Last updated:** 2026-12-04 (runtime-input review findings fixed in test helper)
 **Milestone:** 1 — joint framework and contract verification (synthetic only)
-**Active stage:** offline candidate mapping and validation; framework-side evidence pending
-**Web snapshot:** `feature/platform-foundation` / `f6765d28bab633930e87f49e3884178734aa8ccc` (verified at review start; 17 pre-existing untracked files preserved; current task updates platform contract/schema fixtures and documentation)
+**Active stage:** platform-side synthetic contract evidence reviewed; review findings and joint framework evidence pending
+**Web snapshot:** `feature/platform-foundation` / `e4204c5b01eec1245b6d56ee08e0967adbb608c4` at task start; 17 pre-existing untracked files preserved
 **Worker contract:** 1.0 candidate, compatibility unverified
 
 Read this file first at session start. Verify branch, HEAD, working tree and the
@@ -13,15 +13,21 @@ relevant source before relying on it. Update it at handoff; append history to
 
 ## Current session objective and baseline
 
-Preserve the existing candidate contract/viewer work and finish milestone 1's
-joint synthetic evidence before starting persistence or operational features.
-At this task's start, the branch was at the snapshot above, with no staged or
-unstaged tracked changes and 17 untracked files. The catalogue candidate now
-requires explicit `dirty: false`; this is a candidate wire-constraint change,
-not evidence that the framework generator reports cleanliness correctly.
-Framework-side support and compatibility remain unverified. The owner must
+Complete the separately authorized contract-level implementation and synthetic
+verification for accepted ADR 0007 without starting production persistence or
+operational features. Platform-side evidence now includes supplementary
+manifest schemas, synthetic exact-byte fixtures, and test-only validation,
+authorization/binding, digest and private materialization checks. At task start,
+the branch was `feature/platform-foundation` at
+`e4204c5b01eec1245b6d56ee08e0967adbb608c4`; existing staged, unstaged and
+untracked work was preserved. The catalogue candidate requires explicit
+`dirty: false`; framework generator support remains unverified. The owner must
 decide how to retain and commit the other untracked baseline. Release and
 compatibility evidence must identify exact source revisions.
+
+The read-only review findings were fixed in a follow-up limited to the
+test-only helper and synthetic tests. They were verification/type-contract gaps,
+not findings of an exploitable production resolver (none exists here).
 
 ## Implemented versus planned
 
@@ -29,7 +35,7 @@ compatibility evidence must identify exact source revisions.
 | --- | --- |
 | Frontend | Connectivity page with real liveness/version checks; no business feature UI |
 | Backend | `GET /api/health/live` and `GET /api/version` only as application routes; pure viewer helpers are not endpoints |
-| Contracts | 1.0 candidate; eight schema files including common definitions; synthetic fixtures and offline validation |
+| Contracts | 1.0 candidate; execution/viewer schemas plus supplementary runtime-input manifest schemas; offline fixtures and test-only synthetic verification |
 | Viewer | Candidate archive/request/status schemas and pure URL/binding/deadline checks; Goal 1 exact archive association is framework-owned prerequisite; Goal 2 authorized platform start/status flow and framework adapter deferred |
 | Authentication | Not implemented; ADR 0005 is a conditional beta viewer risk acceptance, not an authentication waiver |
 | Persistence | PostgreSQL agreed; ORM, migration and queue designs not chosen |
@@ -41,10 +47,11 @@ compatibility evidence must identify exact source revisions.
    Copilot context-management files separate from application/contract changes.
    The unreferenced `copilot_workflow.png` was not assigned to a commit. Do not
    auto-stage or stash.
-2. Framework owner completes the separate synthetic adapter/generator work and
-   mapping evidence listed in the [contract review](../contracts/contract-framework-review-2026-11-19.md#framework-side-work-still-required-separate-repository-not-performed).
-   Resolve input mapping and credential restrictions; record exact tested
-   revisions. No framework change or lab execution is authorized here.
+2. Framework owner completes separate synthetic adapter/generator and
+   runtime-input evidence listed in the [contract review](../contracts/contract-framework-review-2026-11-19.md#framework-side-work-still-required-separate-repository-not-performed),
+   applying ADR 0007. Define required traffic-generator input metadata and a
+   worker-local credential resolution path; record exact tested revisions.
+   No framework change or lab execution is authorized here.
 3. Confirm ADR 0005 control C2 workstation access and C5 session limits/port
    range, and complete owner approval evidence before any beta viewer use with
    lab data. No operational viewer work yet.
@@ -56,7 +63,7 @@ compatibility evidence must identify exact source revisions.
 
 | Decision | Status / gate |
 | --- | --- |
-| Persistence | ORM, migrations, schema approach; new ADR (next available number, currently 0007) |
+| Persistence | ORM, migrations, schema approach; new ADR (next available number, currently 0008) |
 | Queue/scheduling | Transactional claims, lease ownership, recovery and reservation rules |
 | Authentication | Corporate OIDC target; beta local accounts not yet approved |
 | Worker identity/transport | Authentication, protocol and exact supported revisions |
@@ -89,6 +96,43 @@ compatibility evidence must identify exact source revisions.
 - Resolved the npm audit finding: frontend lockfile now pins patched
   `cross-spawn` 7.1.2; `npm audit --audit-level=low` reports zero vulnerabilities.
 - These checks do not verify framework-side support or compatibility.
+- 2026-12-04 runtime-input contract follow-up: added schemas for immutable
+  parameter-set and credential-free inventory manifests, byte-matched synthetic
+  fixtures, and test-only YAML validation/reference-binding/integrity and
+  private per-attempt materialization helpers. Presence/absence, empty required
+  and optional files, unsafe YAML, known prohibited credential fields,
+  attempt/testcase/catalogue binding, digest failures, concurrent workspaces and
+  cleanup are covered. Focused contract suite: 145 passed; complete backend
+  suite: 204 passed. Ruff lint/format, mypy, `uv lock --check`, and `uv build`
+  passed with the pinned Python 3.12.4/uv 0.13.9 toolchain. These helpers are
+  test-only: they do not prove complete provider-specific YAML/secret policy,
+  production authorization, persistence, transport, worker behavior or
+  framework compatibility. Framework-side exact-revision synthetic verification
+  remains pending, especially traffic-generator requirement metadata and a safe
+  worker-local credential-resolution path. No framework source or live tests
+  were changed or run.
+- 2026-12-04 read-only review: rechecked repository instructions, checkpoint,
+  architecture, security, ADR index and relevant ADRs, contract/development
+  docs, framework comparison, and staged/unstaged/untracked state at
+  `feature/platform-foundation` / `e4204c5b01eec1245b6d56ee08e0967adbb608c4`.
+  Found three test-helper issues, recorded in the session log: authorization
+  binding omits vendor/OS/requested revision; endpoint allowlisting checks
+  hostname but not scheme/port; public helper annotation gives a four-field
+  binding while runtime verification uses six. No changes were made to code,
+  tests, schemas, staging, or framework files during review.
+- Review verification: `cd backend && ../.tools/python/bin/uv run --frozen
+  pytest -q` — 204 passed; Ruff check and format-check passed; mypy passed;
+  `git diff --check` passed. Lock/build checks were not rerun during review;
+  their prior contract-session evidence is recorded above. No frontend,
+  framework, integration, or live lab/security checks were run.
+- Follow-up bug fix: authorization bindings now include testcase ID, vendor,
+  OS, requested framework revision, catalogue digest, execution/attempt IDs,
+  and both runtime-input references. Endpoint fields now accept only exact
+  allowlisted hostnames (no scheme, port, path, query or fragment), and the
+  binding type alias matches the nine-field tuple. Synthetic regressions cover
+  altered selection/revision and endpoint scheme/port/path. See the latest
+  session-log entry for validation. This remains test-only, not production
+  authorization or destination policy.
 - 2026-12-04 contract mapping review: the catalogue schema accepted a synthetic
   uppercase/underscore testcase ID that the job schema rejected. The candidate
   job ID constraint and synthetic cross-schema coverage now align with all
@@ -105,6 +149,18 @@ compatibility evidence must identify exact source revisions.
   pinned-toolchain rerun, 103 contract tests passed using Python 3.12.4. Those
   results are not substitutes for the current-session checks above or for
   framework interoperability evidence.
+- 2026-12-04 runtime-input decision: owner approved ADR 0007. Exact semantics
+  cover immutable parameter-set manifests, `parameter_set_sha256`, immutable
+  credential-free inventory references, required/optional file behavior,
+  per-attempt worker materialization, and fail-closed input errors. The supplied
+  Automation Framework worktree was at `6fd05a9563d2a7e9abc301906a3129f810af67d6`;
+  reviewed execution/input source files match the agreed baseline
+  `03a847451c1e0ffc7a9c6a04a842392183b6d0d9`. The framework repository was
+  read-only. Its catalogue lacks traffic-generator requirement metadata, and
+  its provider examples place credentials inline in `trafficgen.yaml`; a
+  worker-local resolution design and joint synthetic evidence remain blockers.
+  No candidate schema change or production implementation was made. No tests
+  were run for this documentation/decision update.
 
 ## Read next (task-specific context)
 

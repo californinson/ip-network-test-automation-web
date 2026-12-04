@@ -31,3 +31,13 @@ its size and checksum are placeholders. Contract tests cover state-specific
 fields, paths/commands, invalid states and URL shape. Deployment host/port policy
 is tested separately by the pure backend helper; JSON Schema does not enforce
 configured hosts, ownership, expiry ordering or history.
+
+`parameter-set-manifest.json`, `parameter-set-manifest-optional-omitted.json`,
+and `inventory-manifest.json` describe only the synthetic YAML files under
+`runtime-inputs/`; their SHA-256 values match those exact bytes. They contain no
+real inventory, credentials, worker data, or approved reference. Contract tests
+validate manifest shape; `test_runtime_inputs.py` separately covers parsing,
+authorization bound to the full selected implementation and requested revision,
+content digests, credential exclusion, hostname-only endpoint allowlisting, and
+isolated temporary materialization. That helper is test-only and does not
+implement a production storage or worker-resolution service.

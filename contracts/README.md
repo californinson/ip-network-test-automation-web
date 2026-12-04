@@ -23,6 +23,8 @@ FastAPI's generated `/api/openapi.json` separately documents only liveness/versi
 | [`v1/archive-association.schema.json`](v1/archive-association.schema.json) | Worker-owned final archive association with an execution/attempt |
 | [`v1/viewer-request.schema.json`](v1/viewer-request.schema.json) | Worker-pulled open request using opaque identities only |
 | [`v1/viewer-status.schema.json`](v1/viewer-status.schema.json) | Independent viewer starting/ready/failed/expired/stopped snapshot |
+| [`v1/parameter-set-manifest.schema.json`](v1/parameter-set-manifest.schema.json) | Immutable exact-byte manifest for required and optional runtime YAML files |
+| [`v1/inventory-manifest.schema.json`](v1/inventory-manifest.schema.json) | Immutable credential-free inventory content identity |
 
 All envelopes require `contract_version: "1.0"` and reject extra properties.
 Shared definitions use `$ref`; `.invalid` `$id` URLs are identifiers, not
@@ -34,6 +36,11 @@ cannot bypass full-string validation.
 
 Offline tests register each checked-in schema locally, validate schema syntax
 and all references, and reject any unregistered resource rather than fetch it.
+Runtime-input tests use test-only validators and temporary directories; no
+application resolver, persistence, transport, or worker integration exists.
+The synthetic manifest digest uses canonical JSON over schema-constrained
+manifest values and binds exact present-file hashes plus explicit optional-file
+absence.
 Run from the root:
 
 ```sh
@@ -78,11 +85,26 @@ This is a candidate constraint expansion only; it does not establish that the
 framework emits these forms or that either repository is interoperable.
 
 `runtime_inputs` is deliberately narrow: approved `inventory_ref` and
-`parameter_set_ref` identifiers only. No raw YAML, arbitrary parameter map, URL,
-script, shell command or unrestricted path is accepted. Platform/worker catalogue
-lookups must verify that references are approved, non-secret and appropriate for
-the selected implementation. The worker resolves local credential-bearing
-testbeds without transporting them. This is not a saved-profiles implementation.
+`parameter_set_ref` identifiers only. Under
+[ADR 0007](../docs/decisions/0007-runtime-input-snapshots.md), `parameter_set_ref`
+identifies an immutable authorized manifest of exact bytes for required
+`params.yaml` and optional `trafficgen.yaml` / `ai_params.yaml`;
+`parameter_set_sha256` hashes the canonical manifest. `inventory_ref` identifies
+immutable, credential-free inventory, never a path or generated testbed.
+References require authorization and resolve to fixed names, not arbitrary paths.
+No raw YAML, arbitrary parameter map, URL, script, shell command or unrestricted
+path is accepted as a job field. The engineer-supplied YAML is designed to be
+stored as validated snapshot content; credential-bearing content is prohibited.
+The worker resolves device credentials and builds its testbed locally. Current
+traffic-generator examples include inline credentials and no local secret
+resolution mapping has been verified, so those configurations remain unsupported
+until framework-side design and synthetic evidence exist. ADR 0006 remains
+Proposed; this is not a saved-profiles or credential-provisioning implementation.
+The supplementary manifest schemas do not alter the execution-job reference
+fields or define a transport message. Contract tests use a test-only resolver
+and materializer with synthetic files; known prohibited-field checks do not
+prove complete provider-specific validation or secret exclusion. No production
+authorization, persistence, retention, transport, or worker integration exists.
 
 `requested_framework_revision` is a full immutable Git SHA-1/SHA-256 object ID,
 not `main`, a tag or an arbitrary checkout instruction. The worker must reject
@@ -122,9 +144,11 @@ fields: the platform UI shows universal-job execution summaries (`EXECUTED` /
 the native pyATS viewer. Keeping independent outcome fields in the candidate
 does not require displaying them or implementing verdict extraction.
 
-Users will fill or paste `params.yaml`, `trafficgen.yaml` and `ai_params.yaml`
-content in the UI. Mapping validated non-secret content to `parameter_set_ref`
-is not yet specified; this agreement does not make raw YAML a valid job payload.
+Users will fill or paste `params.yaml` and, where applicable, `trafficgen.yaml`
+and `ai_params.yaml` content in the UI. ADR 0007 defines the immutable snapshot
+mapping; this does not make raw YAML a valid job field. Snapshot payloads are
+validated content resolved through `parameter_set_ref`, with credentials
+excluded.
 Artifact browsing/downloads use the native pyATS viewer, not a separate platform
 file browser. "Open results" per execution and a general "My results" list of
 the user's authorized executions lead to a single-archive viewer, using

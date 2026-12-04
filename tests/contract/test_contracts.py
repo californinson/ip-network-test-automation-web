@@ -40,6 +40,8 @@ REGISTRY = Registry(retrieve=refuse_external_resource).with_resources(
 
 def validator(name):
     schema_name = "worker-event" if name.endswith("-event") else name
+    if name.startswith("parameter-set-manifest"):
+        schema_name = "parameter-set-manifest"
     return Draft202012Validator(
         SCHEMAS[schema_name], registry=REGISTRY, format_checker=FormatChecker()
     )
@@ -133,13 +135,41 @@ def test_negative_fixtures(case):
         "archive-association",
         "viewer-request",
         "viewer-status",
+        "parameter-set-manifest",
+        "inventory-manifest",
     ],
 )
 def test_every_envelope_required_field_is_enforced(name):
-    for field in SCHEMAS[name]["required"]:
-        message = deepcopy(VALID[name])
+    fixture_name = name
+    schema_name = name
+    if name == "parameter-set-manifest":
+        fixture_name = "parameter-set-manifest"
+    for field in SCHEMAS[schema_name]["required"]:
+        message = deepcopy(VALID[fixture_name])
         del message[field]
         assert any(error.validator == "required" for error in validator(name).iter_errors(message))
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        lambda value: value["files"]["params.yaml"].update(present=False),
+        lambda value: value["files"].update(
+            {"private.yaml": {"present": True, "size_bytes": 1, "sha256": "a" * 64}}
+        ),
+        lambda value: (
+            value["files"]["trafficgen.yaml"].update({"present": True, "size_bytes": 1})
+            or value["files"]["trafficgen.yaml"].pop("sha256")
+        ),
+        lambda value: value["files"]["ai_params.yaml"].update(
+            {"present": False, "sha256": "a" * 64}
+        ),
+    ],
+)
+def test_parameter_manifest_rejects_invalid_file_presence_shapes(mutation):
+    manifest = deepcopy(VALID["parameter-set-manifest"])
+    mutation(manifest)
+    assert not validator("parameter-set-manifest").is_valid(manifest)
 
 
 @pytest.mark.parametrize(

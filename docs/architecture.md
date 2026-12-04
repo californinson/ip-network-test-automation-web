@@ -73,9 +73,15 @@ the platform opens in a new browser window. No platform SSH is introduced.
 The direct HTTP viewer does not inherit platform authentication; this is not
 production-ready access control.
 
-The agreed input UX is to fill or paste `params.yaml`, `trafficgen.yaml` and
-`ai_params.yaml`. Validation, secret exclusion, storage and reference resolution
-still need a contract mapping; raw YAML is not accepted by current job schemas.
+The agreed input UX is to fill or paste `params.yaml` and, where applicable,
+`trafficgen.yaml` and `ai_params.yaml`. Accepted [ADR 0007](decisions/0007-runtime-input-snapshots.md)
+defines immutable parameter-set and credential-free inventory references, exact
+manifest/digest semantics, file-presence behavior and worker-local materialization.
+This is an architecture decision, not an implemented upload or resolution flow.
+Traffic-generator examples currently include inline credentials; their safe
+worker-local resolution remains a compatibility blocker. Device, TestRail and
+traffic-generator credentials are not platform-managed runtime inputs. ADR 0006
+remains Proposed.
 Archive artifacts are browsed/downloaded through the pyATS viewer. Provide
 "Open results" per execution and a general "My results" list of the user's
 authorized executions, each linked to its attempt's archive via worker evidence.

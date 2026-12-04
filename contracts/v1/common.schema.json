@@ -21,7 +21,7 @@
     "approvedReference": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9._-]{0,127}(?![\\s\\S])",
-      "description": "Opaque, non-secret catalogue identifier; never a command, URL, or path. Approval requires server-side lookup."
+      "description": "Opaque, non-secret identifier for an approved catalogue or immutable input snapshot; never a command, URL, or path. Authorization requires trusted lookup."
     },
     "testcaseId": {
       "type": "string",
@@ -65,7 +65,28 @@
         "inventory_ref": { "$ref": "#/$defs/approvedReference" },
         "parameter_set_ref": { "$ref": "#/$defs/approvedReference" }
       },
-      "description": "Deliberately narrow candidate: approved non-secret references only. The worker resolves them locally; credentials and testbed contents are never transported."
+      "description": "Approved non-secret references only. parameter_set_ref resolves an immutable manifest; inventory_ref resolves credential-free inventory. Credentials and generated testbed contents are never transported."
+    },
+    "parameterSetFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["present"],
+      "properties": {
+        "present": { "type": "boolean" },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "present": { "const": true } }, "required": ["present"] },
+          "then": { "required": ["size_bytes", "sha256"] },
+          "else": {
+            "not": {
+              "anyOf": [{ "required": ["size_bytes"] }, { "required": ["sha256"] }]
+            }
+          }
+        }
+      ]
     },
     "reproducibility": {
       "type": "object",
@@ -76,7 +97,7 @@
         "parameter_set_sha256": { "$ref": "#/$defs/sha256" },
         "environment_id": { "$ref": "#/$defs/approvedReference" }
       },
-      "description": "Digests of approved non-secret catalogue/parameter snapshots and an approved worker environment identifier. No lab-state reproducibility guarantee."
+      "description": "Digests of approved non-secret catalogue and canonical parameter-set manifest, plus an approved worker environment identifier. No lab-state reproducibility guarantee."
     },
     "executionStatus": {
       "type": "object",
