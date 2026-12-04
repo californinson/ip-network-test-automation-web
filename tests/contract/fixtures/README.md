@@ -20,9 +20,10 @@ publishing. These are independent dimensions, not a successful lab result.
 `valid/testcase-catalogue.json` is a synthetic catalogue (fake vendor/OS and IDs), not a copy of the framework's file.
 
 The job fixture uses a synthetic numeric-string testcase ID. Selection tests also
-cover named IDs and synthetic catalogue-to-job selection shapes. Numeric JSON
-values, empty IDs and trailing newlines are rejected. This covers the revised
-candidate ID constraint, not a framework adapter or an approved real selection.
+cover named and uppercase/underscore IDs and synthetic catalogue-to-job
+selection shapes. Numeric JSON values, empty IDs, path-shaped IDs and trailing
+newlines are rejected. This covers candidate constraints, not a framework
+adapter or an approved real selection.
 
 `archive-association`, `viewer-request` and `viewer-status` are synthetic candidate
 messages, not observed worker output. The archive has no corresponding bytes;

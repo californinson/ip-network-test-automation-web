@@ -78,7 +78,10 @@ def test_positive_fixtures(name):
     validator(name).validate(VALID[name])
 
 
-@pytest.mark.parametrize("testcase_id", ["9000001", "synthetic_case", "synthetic-connectivity"])
+@pytest.mark.parametrize(
+    "testcase_id",
+    ["9000001", "synthetic_case", "synthetic-connectivity", "UpperCase_ID"],
+)
 def test_numeric_and_named_testcase_selections(testcase_id):
     message = deepcopy(VALID["execution-job"])
     message["testcase"]["testcase_id"] = testcase_id

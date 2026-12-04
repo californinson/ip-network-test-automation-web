@@ -1,9 +1,9 @@
 # Next steps — active development checkpoint
 
-**Last updated:** 2026-12-04 (foundation verification)
+**Last updated:** 2026-12-04 (contract mapping review)
 **Milestone:** 1 — joint framework and contract verification (synthetic only)
 **Active stage:** offline candidate mapping and validation; framework-side evidence pending
-**Web snapshot:** `feature/platform-foundation` / `e1eff59405602bc7513cc67a2f09172941b4fa5d` (verified at foundation-check start; 17 pre-existing untracked files preserved; this task updated the frontend lockfile and documentation; candidate contract changes remain unverified)
+**Web snapshot:** `feature/platform-foundation` / `f6765d28bab633930e87f49e3884178734aa8ccc` (verified at review start; 17 pre-existing untracked files preserved; current task updates platform contract/schema fixtures and documentation)
 **Worker contract:** 1.0 candidate, compatibility unverified
 
 Read this file first at session start. Verify branch, HEAD, working tree and the
@@ -41,10 +41,10 @@ compatibility evidence must identify exact source revisions.
    Copilot context-management files separate from application/contract changes.
    The unreferenced `copilot_workflow.png` was not assigned to a commit. Do not
    auto-stage or stash.
-2. Agree synthetic protocol, archive association evidence and non-secret input
-   mapping with framework maintainers. Resolve credential delivery restrictions;
-   obtain positive and negative framework-side mapping evidence for exact revisions.
-   This is a coordination dependency, not permission to edit the framework here.
+2. Framework owner completes the separate synthetic adapter/generator work and
+   mapping evidence listed in the [contract review](../contracts/contract-framework-review-2026-11-19.md#framework-side-work-still-required-separate-repository-not-performed).
+   Resolve input mapping and credential restrictions; record exact tested
+   revisions. No framework change or lab execution is authorized here.
 3. Confirm ADR 0005 control C2 workstation access and C5 session limits/port
    range, and complete owner approval evidence before any beta viewer use with
    lab data. No operational viewer work yet.
@@ -89,6 +89,17 @@ compatibility evidence must identify exact source revisions.
 - Resolved the npm audit finding: frontend lockfile now pins patched
   `cross-spawn` 7.1.2; `npm audit --audit-level=low` reports zero vulnerabilities.
 - These checks do not verify framework-side support or compatibility.
+- 2026-12-04 contract mapping review: the catalogue schema accepted a synthetic
+  uppercase/underscore testcase ID that the job schema rejected. The candidate
+  job ID constraint and synthetic cross-schema coverage now align with all
+  catalogue-accepted forms. `164` backend/API/contract tests, Ruff lint/format,
+  and mypy passed. This candidate constraint expansion does not establish that
+  the framework emits those IDs or that its adapter accepts them.
+- Remaining framework-side evidence is enumerated in the contract review:
+  catalogue cleanliness, allowlisted selection, runtime-input resolution,
+  revision/environment checks, status/cleanup mapping, durable identity/events,
+  actual archive association/checksum and the viewer adapter. No framework files
+  or lab systems were changed or exercised. ADR 0005 C2/C5 remain unconfirmed.
 - Historical evidence only: on 2026-12-03, 154 focused viewer/contract tests
   passed using Python 3.13.5 (not the required 3.12); on 2026-12-04 before the
   pinned-toolchain rerun, 103 contract tests passed using Python 3.12.4. Those

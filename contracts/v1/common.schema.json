@@ -25,7 +25,7 @@
     },
     "testcaseId": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}(?![\\s\\S])",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}(?![\\s\\S])",
       "description": "Catalogue testcase ID, including numeric strings and named cases. Never a path or TestRail execution identity; approval requires catalogue lookup."
     },
     "gitRevision": {

@@ -48,6 +48,7 @@
   {"name": "catalogue-cleanliness-must-be-explicit", "base": "testcase-catalogue", "path": ["dirty"], "operation": "remove", "validator": "required", "error_path": []},
   {"name": "catalogue-revision-not-a-full-sha", "base": "testcase-catalogue", "path": ["framework_revision"], "operation": "replace", "value": "main", "validator": "pattern", "error_path": ["framework_revision"]},
   {"name": "catalogue-path-traversal", "base": "testcase-catalogue", "path": ["vendors", "examplevendor", "exampleos", 0, "path"], "operation": "replace", "value": "testcases/../../etc/passwd_testcase.py", "validator": "pattern", "error_path": ["vendors", "examplevendor", "exampleos", 0, "path"]},
+  {"name": "path-in-uppercase-testcase-id", "base": "execution-job", "path": ["testcase", "testcase_id"], "operation": "replace", "value": "UpperCase/ID", "validator": "pattern", "error_path": ["testcase", "testcase_id"]},
   {"name": "catalogue-unknown-entry-field-such-as-script-override", "base": "testcase-catalogue", "path": ["vendors", "examplevendor", "exampleos", 0, "script"], "operation": "add", "value": "/tmp/x.py", "validator": "additionalProperties", "error_path": ["vendors", "examplevendor", "exampleos", 0]},
   {"name": "catalogue-parameter-name-with-value", "base": "testcase-catalogue", "path": ["vendors", "examplevendor", "exampleos", 0, "required_parameters"], "operation": "replace", "value": ["password=secret"], "validator": "pattern", "error_path": ["vendors", "examplevendor", "exampleos", 0, "required_parameters", 0]}
 ]

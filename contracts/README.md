@@ -69,6 +69,14 @@ strings. Version 1.0 remains an unverified pre-stabilization candidate; coordina
 review is required, not assumed compatibility. See the review record for the
 pinned framework evidence and synthetic positive/negative coverage.
 
+**Candidate revision (2026-12-04):** job `testcase_id` accepts the catalogue
+schema's uppercase and underscore-leading identifier forms as well as numeric
+and lowercase named IDs. This closes a platform-side inconsistency: an ID could
+previously validate in a catalogue but fail when selected in a job. Synthetic
+fixtures cover catalogue-to-job mapping and continue to reject path-like IDs.
+This is a candidate constraint expansion only; it does not establish that the
+framework emits these forms or that either repository is interoperable.
+
 `runtime_inputs` is deliberately narrow: approved `inventory_ref` and
 `parameter_set_ref` identifiers only. No raw YAML, arbitrary parameter map, URL,
 script, shell command or unrestricted path is accepted. Platform/worker catalogue

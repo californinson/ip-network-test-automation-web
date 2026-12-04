@@ -170,3 +170,42 @@ interoperability is still unverified.
 
 No TestRail service, lab, worker, or device was accessed or exercised for this
 review.
+
+## Platform-side follow-up — 2026-12-04
+
+The platform candidate at review start,
+`f6765d28bab633930e87f49e3884178734aa8ccc`, had a schema inconsistency: the
+testcase-catalogue entry pattern accepted uppercase and underscore-leading IDs,
+while the execution-job selection pattern did not. An offline probe confirmed
+that a synthetic `UpperCase_ID` was accepted by the catalogue schema but
+rejected by the job schema. The platform candidate now broadens the shared job
+ID pattern and adds positive catalogue-to-job plus negative path-shaped
+synthetic coverage. This is a candidate wire-constraint change, not evidence
+that the framework emits such IDs or that its adapter accepts them.
+
+The platform contract and pure viewer checks passed 155 tests before this
+change; post-change verification is recorded in the platform session log.
+Framework main at `03a847451c1e0ffc7a9c6a04a842392183b6d0d9` was not modified or
+executed. The `dirty: false` catalogue requirement is newer than the historical
+catalogue inspection and still needs exact-revision framework-generator
+evidence. All compatibility conclusions above remain unchanged.
+
+### Framework-side work still required (separate repository; not performed)
+
+The following are acceptance evidence or implementation tasks for the framework
+owner. They are not authorization to modify this repository or run lab tests.
+
+| Area | Required framework-side change or synthetic verification |
+| --- | --- |
+| Catalogue and selection | Update/test the generator to report truthful `dirty: false`, generator revision and framework source revision; validate its real output at the exact pinned framework revision. Add synthetic clean/dirty/error cases. Verify selected IDs resolve only through catalogue `(testcase_id, vendor, os)` entries; reject unknown entries and script/path overrides. |
+| Runtime inputs | Agree how one immutable `parameter_set_ref` represents `params.yaml` and optional `trafficgen.yaml` / `ai_params.yaml`, and how the inventory reference is resolved. Add synthetic-only validation/materialization and digest checks, including omitted optional files and forbidden path/endpoint/command overrides. Keep device credentials and credential-bearing testbeds local; do not use real credentials. |
+| Revision/environment | Before invocation, compare the requested immutable revision and approved environment with the installed framework; reject unavailable/mismatched values before testcase execution. Emit the observed revision/environment on status evidence. Test matching and mismatch cases synthetically; keep catalogue-generation revision distinct from execution revision. |
+| Execution identity/status | Implement a worker adapter that preserves `job_id`, execution/attempt/correlation IDs and assignment identity; add a durable synthetic journal/event producer with stable event IDs and monotonic sequence across restart, duplicate delivery, replay and out-of-order cases. Map only the existing `EXECUTED`/`ERROR` summary; leave testcase verdict `unknown` and cleanup `unknown` unless separate evidence supports them. Worker authentication and lease/transport semantics still require their own agreed design. |
+| Cleanup and cancellation | Add framework-owned evidence for cleanup/restoration, termination and cancellation rather than inferring them from process exit or summary labels. Synthetic success/failure/unknown cases must keep lifecycle, verdict and cleanup independent; no live lab action is needed for these tests. |
+| Artifacts and archive association | Identify the final archive for the exact attempt after any repacking; calculate size and SHA-256 from the actual bytes and publish one immutable association. Test missing archive, mismatched attempt/checksum, duplicate/conflicting IDs and late/repacked archive cases. Do not select by newest-file heuristic. Demonstrate sanitization policy separately before any viewer use. |
+| Viewer adapter | Consume the fixed request by request/execution/attempt/archive identity; resolve only the associated archive; make duplicate requests idempotent; enforce deadlines/session capacity; report ready only after verifying actual bind host and port. Add synthetic wrong-archive, expired, missing-archive, startup-failure and ready-URL cases without starting pyATS or opening a lab connection. |
+| Joint evidence | At each tested pair, record exact platform and framework commit IDs, generator revision, commands and positive/negative mapping results. Compatibility remains unclaimed until both repositories review that evidence. |
+
+Viewer operation with lab data remains separately gated: ADR 0005 C2 workstation
+access and C5 session limits/port range require owner confirmation, and no
+framework-side synthetic result satisfies those controls.
