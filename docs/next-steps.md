@@ -1,9 +1,9 @@
 # Next steps — active development checkpoint
 
-**Last updated:** 2026-12-04 (explicit catalogue cleanliness)
+**Last updated:** 2026-12-04 (foundation verification)
 **Milestone:** 1 — joint framework and contract verification (synthetic only)
 **Active stage:** offline candidate mapping and validation; framework-side evidence pending
-**Web snapshot:** `feature/platform-foundation` / `45de01c4598cfdbaa39d8988c98f05dbc7e30ece` (HEAD at this task's start, equal to `origin/feature/platform-foundation`; candidate contract changes remain unverified)
+**Web snapshot:** `feature/platform-foundation` / `e1eff59405602bc7513cc67a2f09172941b4fa5d` (verified at foundation-check start; 17 pre-existing untracked files preserved; this task updated the frontend lockfile and documentation; candidate contract changes remain unverified)
 **Worker contract:** 1.0 candidate, compatibility unverified
 
 Read this file first at session start. Verify branch, HEAD, working tree and the
@@ -41,16 +41,14 @@ compatibility evidence must identify exact source revisions.
    Copilot context-management files separate from application/contract changes.
    The unreferenced `copilot_workflow.png` was not assigned to a commit. Do not
    auto-stage or stash.
-2. Run the exact pinned CI checks in [development.md](development.md#checks-used-by-ci)
-   locally or in approved CI; record commands, revisions and results.
-3. Agree synthetic protocol, archive association evidence and non-secret input
+2. Agree synthetic protocol, archive association evidence and non-secret input
    mapping with framework maintainers. Resolve credential delivery restrictions;
    obtain positive and negative framework-side mapping evidence for exact revisions.
    This is a coordination dependency, not permission to edit the framework here.
-4. Confirm ADR 0005 control C2 workstation access and C5 session limits/port
+3. Confirm ADR 0005 control C2 workstation access and C5 session limits/port
    range, and complete owner approval evidence before any beta viewer use with
    lab data. No operational viewer work yet.
-5. Only after milestone 1 acceptance, address milestone 2 decisions below.
+4. Only after milestone 1 acceptance, address milestone 2 decisions below.
    Start a platform persistence skeleton only after the relevant decision is
    accepted; no execution features or live lab access in the current stage.
 
@@ -80,16 +78,22 @@ compatibility evidence must identify exact source revisions.
 
 ## Validation status
 
-- 2026-12-03: 154 focused viewer/contract tests passed using available Python
-  3.13.5, not the required Python 3.12; command (from root):
-  `PYTHONPATH=backend/src python -m pytest -q backend/tests/test_viewer.py tests/contract`.
-- 2026-12-04: `backend/.venv/bin/python -m pytest -q tests/contract` from root:
-  103 passed using Python 3.12.4. This verifies offline schema/fixture behavior,
-  not framework-side support or compatibility.
-- Full API collection attempted but blocked by missing installed package
-  metadata. Pinned dependencies, lint/format/type checks, full frontend suite,
-  builds and lab integration are not verified by this review. Prior results in
-  the session log are historical, not current CI evidence.
+- 2026-12-04 (this session): pinned Python 3.12.4, uv 0.13.9, Node 24.22.3
+  and bundled npm 11.19.1 checks completed. Backend API/contract suite:
+  162 passed; separate contract suite: 103 passed; Ruff lint/format and mypy
+  passed; Python sdist/wheel built. Frontend lint, type-check, 11 tests and
+  production build passed. Exact commands and results are in the December
+  session log.
+- Direct backend and frontend-proxied health/version HTTP requests all returned
+  the expected responses. No local foundation verification blockers remain.
+- Resolved the npm audit finding: frontend lockfile now pins patched
+  `cross-spawn` 7.1.2; `npm audit --audit-level=low` reports zero vulnerabilities.
+- These checks do not verify framework-side support or compatibility.
+- Historical evidence only: on 2026-12-03, 154 focused viewer/contract tests
+  passed using Python 3.13.5 (not the required 3.12); on 2026-12-04 before the
+  pinned-toolchain rerun, 103 contract tests passed using Python 3.12.4. Those
+  results are not substitutes for the current-session checks above or for
+  framework interoperability evidence.
 
 ## Read next (task-specific context)
 
