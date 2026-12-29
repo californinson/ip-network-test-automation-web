@@ -6,9 +6,9 @@ from urllib.parse import urljoin
 from uuid import UUID
 
 import pytest
-from jsonschema import Draft202012Validator, FormatChecker
-from referencing import Registry, Resource
-from referencing.exceptions import NoSuchResource, Unresolvable
+from contract_schemas import REGISTRY, SCHEMAS, validator
+from jsonschema import Draft202012Validator
+from referencing.exceptions import Unresolvable
 
 from network_test_platform.viewer import (
     ViewerRequest,
@@ -17,34 +17,11 @@ from network_test_platform.viewer import (
     validate_ready_viewer,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
-SCHEMAS = {
-    path.stem.removesuffix(".schema"): json.loads(path.read_text())
-    for path in sorted((ROOT / "contracts" / "v1").glob("*.schema.json"))
-}
 FIXTURES = Path(__file__).parent / "fixtures"
 VALID = {
     path.stem: json.loads(path.read_text()) for path in sorted((FIXTURES / "valid").glob("*.json"))
 }
 INVALID = json.loads((FIXTURES / "invalid.json").read_text())
-
-
-def refuse_external_resource(uri):
-    raise NoSuchResource(ref=uri)
-
-
-REGISTRY = Registry(retrieve=refuse_external_resource).with_resources(
-    (schema["$id"], Resource.from_contents(schema)) for schema in SCHEMAS.values()
-)
-
-
-def validator(name):
-    schema_name = "worker-event" if name.endswith("-event") else name
-    if name.startswith("parameter-set-manifest"):
-        schema_name = "parameter-set-manifest"
-    return Draft202012Validator(
-        SCHEMAS[schema_name], registry=REGISTRY, format_checker=FormatChecker()
-    )
 
 
 def references(value):

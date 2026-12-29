@@ -1,9 +1,10 @@
 # Next steps — active development checkpoint
 
-**Last updated:** 2026-12-29 (contract test restoration and CI)
+**Last updated:** 2026-12-29 (synthetic runtime-input resolution and isolation)
 **Milestone:** 1 — joint framework and contract verification (synthetic only)
 **Active stage:** platform-side offline checks passing; joint framework evidence pending
-**Web snapshot:** `feature/platform-foundation` / `d6957cc` at task start with a clean working tree
+**Web snapshot:** `feature/platform-foundation` / `2a943ad` at task start with
+untracked synthetic fixtures and viewer files from the previous restoration
 **Worker contract:** 1.0 candidate, compatibility unverified
 
 Read this file first at session start. Verify branch, HEAD, working tree and the
@@ -13,12 +14,12 @@ relevant source before relying on it. Update it at handoff; append history to
 
 ## Current session objective and baseline
 
-Restore the missing contract fixtures and pure viewer checks, and make all
-catalogue vendor/OS keys usable in a job selection. The restored runtime-input
-tests verify schema shape, optional-file presence, fixture digests and job
-references. The historical resolver and materializer helper was unavailable
-in the checked-out Git history, so its earlier evidence does not describe this
-checkout. The catalogue still requires explicit `dirty: false`. Release and
+The rebuilt test-only runtime-input helper binds authorization to the exact
+execution, attempt, testcase/vendor/OS, requested framework revision, catalogue
+digest and snapshot references and digest. It checks manifests and exact bytes
+before parsing or creating a private temporary directory. Tests cover two
+concurrent attempts using the same snapshot with independent local writes and
+cleanup. The YAML policy is limited to synthetic fixtures. Release and
 compatibility evidence must identify exact source revisions.
 
 ## Implemented versus planned
@@ -74,6 +75,11 @@ compatibility evidence must identify exact source revisions.
   framework changes authorized by this checkpoint.
 
 ## Validation status
+
+- 2026-12-29: rebuilt runtime-input helper verified with 171 focused contract
+  tests and 201 tests in the full backend CI sequence. Lock validation, frozen
+  sync, Ruff lint/format, mypy, and sdist and wheel builds passed on macOS with
+  Python 3.12.16 and uv 0.13.9.
 
 - 2026-12-29: local CI commands passed with Python 3.12.16 and uv 0.13.9
   (lock check, frozen sync, Ruff lint/format, mypy, 160 tests and Python package

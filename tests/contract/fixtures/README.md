@@ -38,5 +38,9 @@ and `inventory-manifest.json` describe only the synthetic YAML files under
 `runtime-inputs/`; their SHA-256 values match those exact bytes. They contain no
 real inventory, credentials, worker data, or approved reference. Contract tests
 validate manifest shape. `test_runtime_inputs.py` checks optional-file presence,
-exact byte lengths and digests, and the synthetic job's references, manifest
-digest and selected case.
+exact byte lengths and digests, authorization for the selected attempt and
+testcase, and private per-attempt materialization and cleanup.
+`runtime_inputs.py` resolves synthetic bytes from in-memory registries. It
+allows only the fixture YAML shapes, including empty AI defaults, and uses an
+explicit hostname allowlist for synthetic inventory and traffic-generator
+configuration.

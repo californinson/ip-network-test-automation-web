@@ -36,7 +36,8 @@ cannot bypass full-string validation.
 
 Offline tests register each checked-in schema locally, validate schema syntax
 and all references, and reject any unregistered resource rather than fetch it.
-Runtime-input tests check manifest shape, file presence and fixture byte integrity.
+Runtime-input tests check manifest shape, file presence, fixture byte integrity,
+authorization binding and isolated per-attempt materialization.
 The synthetic manifest digest uses canonical JSON over schema-constrained
 manifest values and binds exact present-file hashes plus explicit optional-file
 absence.
@@ -105,9 +106,10 @@ resolution mapping has been verified, so those configurations remain unsupported
 until framework-side design and synthetic evidence exist. ADR 0006 remains
 Proposed; this is not a saved-profiles or credential-provisioning implementation.
 The supplementary manifest schemas do not alter the execution-job reference
-fields or define a transport message. The checked-in fixtures verify reference
-and digest consistency. Resolver authorization, provider-specific validation and
-isolated worker materialization still require evidence.
+fields or define a transport message. The test resolver verifies reference
+authorization and digest consistency against synthetic registries. Framework
+verification still needs to demonstrate provider-specific validation and
+isolated worker materialization.
 
 `requested_framework_revision` is a full immutable Git SHA-1/SHA-256 object ID,
 not `main`, a tag or an arbitrary checkout instruction. The worker must reject
