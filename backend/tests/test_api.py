@@ -35,8 +35,15 @@ def test_openapi_only_advertises_implemented_routes(client):
     assert response.status_code == 200
     document = response.json()
     assert document["info"]["version"] == version("network-test-platform")
-    assert set(document["paths"]) == {"/api/health/live", "/api/version"}
-    assert all(set(route) == {"get"} for route in document["paths"].values())
+    assert {path: set(methods) for path, methods in document["paths"].items()} == {
+        "/api/health/live": {"get"},
+        "/api/version": {"get"},
+        "/api/demo/testcases": {"get"},
+        "/api/demo/runs": {"post"},
+        "/api/demo/runs/{run_id}": {"get"},
+        "/api/demo/runs/{run_id}/archive": {"get"},
+        "/api/demo/runs/{run_id}/archive/report": {"get"},
+    }
     assert client.get("/api/docs").status_code == 200
 
 

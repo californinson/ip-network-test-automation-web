@@ -3,8 +3,9 @@
 ## Current security posture
 
 **Production authentication and authorization are not implemented. This scaffold
-must not be deployed as a production service.** Only liveness/version and generated
-API documentation exist. Development commands bind to `127.0.0.1`; Vite proxies
+must not be deployed as a production service.** The API exposes liveness, version,
+documentation and the local synthetic execution demo. Development commands bind
+to `127.0.0.1`; Vite proxies
 local API requests. The only documented exception is the
 [test VM setup](development.md#testing-on-an-ubuntu-test-vm): the frontend server
 listens on the VM's IP for browser testing while the backend stays on loopback.

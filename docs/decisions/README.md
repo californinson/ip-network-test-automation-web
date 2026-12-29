@@ -14,8 +14,7 @@
 architecture from proposed details. In particular, accepting versioned contracts
 does not validate the current 1.0 message candidate against a worker.
 
-Read the [active checkpoint](../next-steps.md) for the next decision and use
-[the ADR workflow](../../.github/prompts/create-adr.prompt.md) to draft proposals.
+Read the [project checkpoint](../next-steps.md) for the current priorities.
 
 Add a sequential `NNNN-short-title.md` for a meaningful new decision. Include
 status (`Proposed`, `Accepted`, `Rejected`, `Superseded`), date, context, decision,

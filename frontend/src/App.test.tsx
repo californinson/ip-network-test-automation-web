@@ -14,6 +14,7 @@ function mockBackend(health: unknown = { status: 'alive' }, metadata: unknown = 
   const fetchMock = vi.fn(async (path: string) => {
     if (path === '/api/health/live') return Response.json(health)
     if (path === '/api/version') return Response.json(metadata)
+    if (path === '/api/demo/testcases') return Response.json([])
     throw new Error(`Unexpected request: ${path}`)
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -27,12 +28,12 @@ describe('foundation connectivity', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Network Test Automation Web Platform',
     )
-    expect(screen.getByText('Foundation stage')).toBeInTheDocument()
+    expect(screen.getByText('Synthetic demo')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Checking backend connectivity...')
     expect(await screen.findByText('Backend connected')).toBeInTheDocument()
     expect(screen.getByText('Platform version: 0.1.0')).toBeInTheDocument()
     expect(screen.getByText(/unverified candidate/)).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
     for (const path of ['/api/health/live', '/api/version']) {
       expect(fetchMock).toHaveBeenCalledWith(path, { signal: expect.any(AbortSignal) })
     }

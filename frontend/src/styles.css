@@ -1,42 +1,56 @@
 :root {
   font-family: system-ui, sans-serif;
-  color: #17243b;
-  background: #f3f6fa;
-  line-height: 1.6;
+  color: #17283e;
+  background: #edf2f7;
+  line-height: 1.55;
   font-synthesis: none;
+  --muted: #4a5e75;
+  --line: #cbd6e2;
+  --accent: #18574f;
 }
 
-body {
-  margin: 0;
-}
+body { margin: 0; }
 
 main {
-  max-width: 52rem;
-  margin: 3rem auto;
-  padding: 0 1.5rem;
+  max-width: 46rem;
+  margin: clamp(2rem, 8vh, 5rem) auto;
+  padding: 0 1.25rem;
 }
+
+.page-header { margin-bottom: 1.75rem; }
+
+h1, h2, h3, p { margin: 0; }
 
 h1 {
-  line-height: 1.2;
+  margin-top: 0.6rem;
+  font-size: clamp(1.75rem, 5vw, 2.7rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
 }
 
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+
 section {
-  margin: 2rem 0;
-  padding: 1.5rem;
-  border: 1px solid #b5c3d6;
-  border-radius: 0.5rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
   background: white;
 }
 
 .badge {
   display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background: #dae8ff;
-  border-radius: 1rem;
-  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  color: #1b5148;
+  background: #dcece7;
+  border-radius: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 650;
 }
 
-[role='alert'],
-.warning {
-  color: #8a260e;
-}
+.scope, .connectivity p { color: var(--muted); }
+
+.connectivity { margin-top: 1rem; font-size: 0.88rem; }
+.connectivity h2 { font-size: 1rem; margin-bottom: 0.35rem; }
+.scope { margin-top: 0.8rem; font-size: 0.85rem; }
+[role='alert'] { margin-top: 0.6rem; color: #89250e; }

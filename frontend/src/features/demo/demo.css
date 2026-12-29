@@ -1,0 +1,90 @@
+.section-description, .case-description { color: var(--muted); }
+.section-description { margin-top: 0.3rem; }
+
+.case-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.4rem;
+}
+
+.field { flex: 1 1 15rem; }
+label { display: block; margin-bottom: 0.35rem; font-weight: 650; }
+
+select, button {
+  box-sizing: border-box;
+  min-height: 2.65rem;
+  border-radius: 0.45rem;
+  font: inherit;
+}
+
+select {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #879bb0;
+  background: #fff;
+  color: inherit;
+}
+
+button {
+  padding: 0.45rem 1rem;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: white;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:enabled:hover { background: #12443e; }
+button:disabled { background: #e5ebf1; color: #53677c; cursor: default; }
+select:disabled { background: #f2f5f8; }
+
+:where(button, select, a):focus-visible {
+  outline: 2px solid #2164a1;
+  outline-offset: 3px;
+}
+
+.case-description { margin-top: 0.65rem; font-size: 0.9rem; }
+
+.run {
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.run-heading, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+
+.run-status {
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
+  background: #e5edf7;
+  color: #264974;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.run-status[data-status='completed'] { background: #dbefe6; color: #1a5949; }
+.run-status[data-status='failed'] { background: #fae4e1; color: #8a260e; }
+
+.run-id {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.archive, .archive-preview, .status-error { margin-top: 0.85rem; }
+.secondary { background: white; border-color: #9ab8b2; color: #134a42; }
+.secondary:enabled:hover { background: #eaf5f1; }
+.download { padding: 0.45rem 0.35rem; color: var(--accent); font-weight: 650; }
+
+pre {
+  margin: 0.35rem 0 0;
+  padding: 0.85rem;
+  border-radius: 0.45rem;
+  background: #edf3f7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

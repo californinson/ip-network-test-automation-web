@@ -101,6 +101,9 @@ API paths; no wildcard CORS is enabled. Both processes are local by default.
 | `GET /api/health/live` | `{"status":"alive"}`; API process liveness only |
 | `GET /api/version` | Package version, foundation stage, candidate worker contract, integration unverified |
 | `GET /api/openapi.json`, `GET /api/docs` | FastAPI-generated HTTP specification and interactive documentation |
+| `GET /api/demo/testcases`, `POST /api/demo/runs` | List and start the local synthetic testcase |
+| `GET /api/demo/runs/{run_id}` | Process-local demo status |
+| `GET /api/demo/runs/{run_id}/archive`, `GET /api/demo/runs/{run_id}/archive/report` | Download the demo ZIP or read its plain-text report |
 
 The UI checks liveness and version once on mount, with a five-second timeout.
 Both must return valid expected data to display connected. Network/HTTP/JSON
@@ -110,6 +113,10 @@ again; this is not continuous monitoring.
 OpenAPI describes only implemented platform routes. Draft 2020-12 JSON Schemas
 describe **planned worker messages**, not claim/heartbeat/upload endpoints or
 a transport protocol that already exists.
+
+The synthetic demo executes an in-process route lookup against fixed data and
+generates a ZIP for its run ID. Demo state is bounded and clears at API restart.
+The demo uses a separate HTTP surface from the proposed worker messages.
 
 ## Intended job, event, and artifact flow
 

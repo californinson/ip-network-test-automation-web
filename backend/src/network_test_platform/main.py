@@ -4,6 +4,8 @@ from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from network_test_platform.demo.routes import router as demo_router
+
 PLATFORM_VERSION = version("network-test-platform")
 
 app = FastAPI(
@@ -13,6 +15,7 @@ app = FastAPI(
     redoc_url=None,
     openapi_url="/api/openapi.json",
 )
+app.include_router(demo_router)
 
 
 class Liveness(BaseModel):

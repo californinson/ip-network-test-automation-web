@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { checkBackend } from './api'
 import type { PlatformVersion } from './api'
+import Demo from './features/demo/Demo'
 import './styles.css'
 
 type Connectivity =
@@ -43,13 +44,12 @@ export default function App() {
 
   return (
     <main>
-      <p className="badge">Foundation stage</p>
-      <h1>Network Test Automation Web Platform</h1>
-      <p>
-        An internal platform for network test execution and results. Execution, scheduling,
-        authentication, and artifact access are not implemented yet.
-      </p>
-      <section aria-labelledby="backend-heading">
+      <header className="page-header">
+        <p className="badge">Synthetic demo</p>
+        <h1>Network Test Automation Web Platform</h1>
+      </header>
+      {connectivity.state === 'connected' && <Demo />}
+      <section className="connectivity" aria-labelledby="backend-heading">
         <h2 id="backend-heading">Backend connectivity</h2>
         {connectivity.state === 'checking' && <p role="status">Checking backend connectivity...</p>}
         {connectivity.state === 'connected' && (
@@ -65,9 +65,8 @@ export default function App() {
             <p>Check that the local API and development proxy are running, then reload this page.</p>
           </div>
         )}
-        <p>Connectivity checks process liveness only, not database, worker, or lab readiness.</p>
       </section>
-      <p className="warning">Development scaffold only. Production authentication is not implemented.</p>
+      <p className="scope">Local development · Demo runs are stored in memory.</p>
     </main>
   )
 }

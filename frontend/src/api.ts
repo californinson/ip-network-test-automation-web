@@ -1,17 +1,11 @@
+import { getJson } from './http'
+
 export type PlatformVersion = {
   platform_version: string
   stage: 'foundation'
   worker_contract_version: '1.0'
   worker_contract_status: 'candidate'
   worker_integration_verified: false
-}
-
-async function getJson(path: string, signal: AbortSignal): Promise<unknown> {
-  const response = await fetch(path, { signal })
-  if (!response.ok) {
-    throw new Error(`${path} returned HTTP ${response.status}.`)
-  }
-  return response.json()
 }
 
 function isVersion(value: unknown): value is PlatformVersion {
