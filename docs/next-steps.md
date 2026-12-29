@@ -1,10 +1,10 @@
 # Next steps — active development checkpoint
 
-**Last updated:** 2026-12-29 (synthetic runtime-input resolution and isolation)
+**Last updated:** 2026-12-29 (clean-copy CI verification)
 **Milestone:** 1 — joint framework and contract verification (synthetic only)
 **Active stage:** platform-side offline checks passing; joint framework evidence pending
-**Web snapshot:** `feature/platform-foundation` / `2a943ad` at task start with
-untracked synthetic fixtures and viewer files from the previous restoration
+**Web snapshot:** `feature/platform-foundation`. Clean-copy CI verified the tree
+starting from `607309c` with the restored test assets in this change.
 **Worker contract:** 1.0 candidate, compatibility unverified
 
 Read this file first at session start. Verify branch, HEAD, working tree and the
@@ -36,8 +36,8 @@ compatibility evidence must identify exact source revisions.
 
 ## Ordered next actions
 
-1. Review the reconstructed test assets and the candidate vendor/OS expansion
-   before committing the work.
+1. Define the first web demo around one synthetic testcase, from selection
+   through execution status to a generated result archive.
 2. Framework owner completes separate synthetic adapter/generator and
    runtime-input evidence listed in the [contract review](../contracts/contract-framework-review-2026-11-19.md#framework-side-work-still-required-separate-repository-not-performed),
    applying ADR 0007. Define required traffic-generator input metadata and a
@@ -75,6 +75,11 @@ compatibility evidence must identify exact source revisions.
   framework changes authorized by this checkpoint.
 
 ## Validation status
+
+- 2026-12-29: a fresh copy with no installed project dependencies passed all
+  backend and frontend CI commands on macOS with the pinned toolchains and
+  cached packages. Backend ran 201 tests and built the sdist and wheel.
+  Frontend ran 11 tests and built the static app.
 
 - 2026-12-29: rebuilt runtime-input helper verified with 171 focused contract
   tests and 201 tests in the full backend CI sequence. Lock validation, frozen

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "parameter_set_ref": "synthetic-parameters-required-only",
+  "files": {
+    "params.yaml": {
+      "present": true,
+      "size_bytes": 39,
+      "sha256": "74501b34188cd817555b1084d8241c93fffe7c82e53413cc6879269c22ceece6"
+    },
+    "trafficgen.yaml": {
+      "present": false
+    },
+    "ai_params.yaml": {
+      "present": false
+    }
+  }
+}

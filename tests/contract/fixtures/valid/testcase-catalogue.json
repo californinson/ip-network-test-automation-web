@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "framework_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "framework_version": "7.4.0",
+  "dirty": false,
+  "issues": [],
+  "vendors": {
+    "examplevendor": {
+      "exampleos": [
+        {
+          "testcase_id": "9000001",
+          "path": "testcases/examplevendor/exampleos/9000001_testcase.py",
+          "required_parameters": [
+            "sample_count"
+          ],
+          "optional_parameters": []
+        }
+      ],
+      "_synthetic_os": [
+        {
+          "testcase_id": "UpperCase_ID",
+          "path": "testcases/examplevendor/_synthetic_os/UpperCase_ID_testcase.py",
+          "required_parameters": [],
+          "optional_parameters": []
+        }
+      ]
+    },
+    "9vendor": {
+      "exampleos": [
+        {
+          "testcase_id": "_synthetic",
+          "path": "testcases/9vendor/exampleos/_synthetic_testcase.py",
+          "required_parameters": [],
+          "optional_parameters": []
+        }
+      ]
+    }
+  }
+}
