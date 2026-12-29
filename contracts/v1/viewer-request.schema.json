@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.network-test-platform.invalid/v1/viewer-request.schema.json",
+  "title": "Worker-pulled viewer request - unverified candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "request_id", "context", "archive_ref", "created_at", "expires_at", "type"],
+  "properties": {
+    "contract_version": { "$ref": "common.schema.json#/$defs/contractVersion" },
+    "request_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "context": { "$ref": "common.schema.json#/$defs/executionContext" },
+    "archive_ref": { "$ref": "common.schema.json#/$defs/uuid" },
+    "created_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "expires_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "type": { "const": "viewer.open" }
+  },
+  "description": "No paths or command arguments. Authorization, worker assignment and timestamp ordering require application checks; expiry applies only to the viewer."
+}

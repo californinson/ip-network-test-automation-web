@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.network-test-platform.invalid/v1/common.schema.json",
+  "title": "Shared definitions for the unverified v1 contract candidate",
+  "$defs": {
+    "contractVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z(?![\\s\\S])",
+      "description": "RFC 3339 UTC timestamp ending in Z."
+    },
+    "approvedReference": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,127}(?![\\s\\S])",
+      "description": "Opaque, non-secret identifier for an approved catalogue or immutable input snapshot; never a command, URL, or path. Authorization requires trusted lookup."
+    },
+    "testcaseId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}(?![\\s\\S])",
+      "description": "Catalogue testcase ID, including numeric strings and named cases. Never a path or TestRail execution identity; approval requires catalogue lookup."
+    },
+    "gitRevision": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])",
+      "description": "Full immutable Git object ID; not a branch, tag, or repository URL."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "executionContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["execution_id", "attempt_id", "correlation_id"],
+      "properties": {
+        "execution_id": { "$ref": "#/$defs/uuid" },
+        "attempt_id": { "$ref": "#/$defs/uuid" },
+        "correlation_id": { "$ref": "#/$defs/uuid" }
+      }
+    },
+    "testcaseSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["testcase_id", "vendor", "os"],
+      "properties": {
+        "testcase_id": { "$ref": "#/$defs/testcaseId" },
+        "vendor": { "$ref": "#/$defs/approvedReference" },
+        "os": { "$ref": "#/$defs/approvedReference" }
+      }
+    },
+    "runtimeInputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inventory_ref", "parameter_set_ref"],
+      "properties": {
+        "inventory_ref": { "$ref": "#/$defs/approvedReference" },
+        "parameter_set_ref": { "$ref": "#/$defs/approvedReference" }
+      },
+      "description": "Approved non-secret references only. parameter_set_ref resolves an immutable manifest; inventory_ref resolves credential-free inventory. Credentials and generated testbed contents are never transported."
+    },
+    "parameterSetFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["present"],
+      "properties": {
+        "present": { "type": "boolean" },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "present": { "const": true } }, "required": ["present"] },
+          "then": { "required": ["size_bytes", "sha256"] },
+          "else": {
+            "not": {
+              "anyOf": [{ "required": ["size_bytes"] }, { "required": ["sha256"] }]
+            }
+          }
+        }
+      ]
+    },
+    "reproducibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogue_sha256", "parameter_set_sha256", "environment_id"],
+      "properties": {
+        "catalogue_sha256": { "$ref": "#/$defs/sha256" },
+        "parameter_set_sha256": { "$ref": "#/$defs/sha256" },
+        "environment_id": { "$ref": "#/$defs/approvedReference" }
+      },
+      "description": "Digests of approved non-secret catalogue and canonical parameter-set manifest, plus an approved worker environment identifier. No lab-state reproducibility guarantee."
+    },
+    "executionStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lifecycle", "verdict", "cleanup", "report_generation", "report_publishing"],
+      "properties": {
+        "lifecycle": {
+          "enum": ["queued", "claimed", "preparing", "running", "cancellation_requested", "completed", "cancelled", "interrupted", "unknown"]
+        },
+        "verdict": {
+          "enum": ["not_run", "passed", "failed", "errored", "skipped", "inconclusive", "unknown"]
+        },
+        "cleanup": {
+          "enum": ["not_started", "in_progress", "succeeded", "failed", "not_required", "unknown"]
+        },
+        "report_generation": {
+          "enum": ["not_started", "generating", "generated", "failed", "unknown"]
+        },
+        "report_publishing": {
+          "enum": ["not_started", "in_progress", "published", "failed", "unknown"]
+        },
+        "framework_summary": {
+          "enum": ["EXECUTED", "ERROR", "UNKNOWN"],
+          "description": "Legacy universal-job summary, not a pyATS test verdict."
+        }
+      }
+    },
+    "observedFramework": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "environment_id"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/gitRevision" },
+        "environment_id": { "$ref": "#/$defs/approvedReference" }
+      }
+    },
+    "checksum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "value"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "value": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  }
+}

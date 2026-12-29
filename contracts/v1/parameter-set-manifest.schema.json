@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.network-test-platform.invalid/v1/parameter-set-manifest.schema.json",
+  "title": "Immutable runtime parameter-set manifest - unverified v1 candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_version", "parameter_set_ref", "files"],
+  "properties": {
+    "manifest_version": { "const": 1 },
+    "parameter_set_ref": { "$ref": "common.schema.json#/$defs/approvedReference" },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["params.yaml", "trafficgen.yaml", "ai_params.yaml"],
+      "properties": {
+        "params.yaml": {
+          "allOf": [
+            { "$ref": "common.schema.json#/$defs/parameterSetFile" },
+            { "properties": { "present": { "const": true } } }
+          ]
+        },
+        "trafficgen.yaml": { "$ref": "common.schema.json#/$defs/parameterSetFile" },
+        "ai_params.yaml": { "$ref": "common.schema.json#/$defs/parameterSetFile" }
+      }
+    }
+  }
+}

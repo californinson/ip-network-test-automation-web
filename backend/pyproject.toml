@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "network-test-platform"
+version = "0.1.0"
+description = "Internal Network Test Automation Web Platform foundation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.165,<0.166",
+  "pydantic>=2.14.3,<3",
+  "uvicorn>=0.54,<0.55",
+]
+
+[dependency-groups]
+dev = [
+  "httpx2>=2.16.2,<3",
+  "jsonschema[format]>=4.26,<5",
+  "mypy>=2.4,<3",
+  "pyyaml>=6.0.2,<7",
+  "pytest>=9.2,<10",
+  "ruff>=0.17.5,<0.18",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/network_test_platform"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "../tests/contract"]
+addopts = "-ra --strict-markers --strict-config"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]

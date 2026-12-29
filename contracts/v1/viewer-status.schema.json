@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.network-test-platform.invalid/v1/viewer-status.schema.json",
+  "title": "Viewer status - unverified candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "request_id", "event_id", "context", "archive_ref", "worker_id", "sequence", "occurred_at", "type", "state"],
+  "properties": {
+    "contract_version": { "$ref": "common.schema.json#/$defs/contractVersion" },
+    "request_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "event_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "context": { "$ref": "common.schema.json#/$defs/executionContext" },
+    "archive_ref": { "$ref": "common.schema.json#/$defs/uuid" },
+    "worker_id": { "$ref": "common.schema.json#/$defs/approvedReference" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "occurred_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "type": { "const": "viewer.status" },
+    "state": { "enum": ["starting", "ready", "failed", "expired", "stopped"] },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "pattern": "^https?://[A-Za-z0-9.\\[\\]:-]+:[0-9]+/?(?![\\s\\S])",
+      "description": "Root URL only; configured host, port and scheme policy must also be checked by the platform."
+    },
+    "expires_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "error_code": { "enum": ["archive_unavailable", "archive_conflict", "startup_failed", "capacity_exceeded", "request_expired"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "state": { "const": "ready" } } },
+      "then": { "required": ["url", "expires_at"] },
+      "else": { "not": { "anyOf": [{ "required": ["url"] }, { "required": ["expires_at"] }] } }
+    },
+    {
+      "if": { "properties": { "state": { "const": "failed" } } },
+      "then": { "required": ["error_code"] },
+      "else": { "not": { "required": ["error_code"] } }
+    }
+  ]
+}

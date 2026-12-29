@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.network-test-platform.invalid/v1/worker-event.schema.json",
+  "title": "Worker status snapshot - unverified v1 candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "event_id", "context", "worker_id", "lease_id", "sequence", "occurred_at", "type", "status"],
+  "properties": {
+    "contract_version": { "$ref": "common.schema.json#/$defs/contractVersion" },
+    "event_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "context": { "$ref": "common.schema.json#/$defs/executionContext" },
+    "worker_id": { "$ref": "common.schema.json#/$defs/approvedReference" },
+    "lease_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "occurred_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "type": { "const": "execution.status" },
+    "status": { "$ref": "common.schema.json#/$defs/executionStatus" },
+    "observed_framework": { "$ref": "common.schema.json#/$defs/observedFramework" }
+  }
+}

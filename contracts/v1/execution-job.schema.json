@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.network-test-platform.invalid/v1/execution-job.schema.json",
+  "title": "Execution job envelope - unverified v1 candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "job_id", "context", "created_at", "testcase", "runtime_inputs", "requested_framework_revision", "reproducibility"],
+  "properties": {
+    "contract_version": { "$ref": "common.schema.json#/$defs/contractVersion" },
+    "job_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "context": { "$ref": "common.schema.json#/$defs/executionContext" },
+    "created_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "testcase": { "$ref": "common.schema.json#/$defs/testcaseSelection" },
+    "runtime_inputs": { "$ref": "common.schema.json#/$defs/runtimeInputs" },
+    "requested_framework_revision": { "$ref": "common.schema.json#/$defs/gitRevision" },
+    "reproducibility": { "$ref": "common.schema.json#/$defs/reproducibility" }
+  }
+}
