@@ -46,8 +46,8 @@ unverified candidate. No milestone authorizes lab execution by itself.
   evidence remains pending, including required traffic-generator input metadata
   and a worker-local credential resolution path. A separately authorized
   contract-level follow-up added supplementary manifest schemas, synthetic
-  fixtures, and test-only validation/materialization evidence; no production
-  persistence, transport, frontend, or worker implementation is included.
+  fixtures, and manifest and file-integrity checks. Reference authorization and
+  isolated materialization still require verification.
 
 ## 2. Production architecture decisions
 

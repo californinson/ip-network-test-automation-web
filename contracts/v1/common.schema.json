@@ -28,6 +28,16 @@
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}(?![\\s\\S])",
       "description": "Catalogue testcase ID, including numeric strings and named cases. Never a path or TestRail execution identity; approval requires catalogue lookup."
     },
+    "catalogueVendorOrOs": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,64}(?![\\s\\S])"
+    },
+    "selectionVendorOrOs": {
+      "anyOf": [
+        { "$ref": "#/$defs/catalogueVendorOrOs" },
+        { "$ref": "#/$defs/approvedReference" }
+      ]
+    },
     "gitRevision": {
       "type": "string",
       "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])",
@@ -53,8 +63,8 @@
       "required": ["testcase_id", "vendor", "os"],
       "properties": {
         "testcase_id": { "$ref": "#/$defs/testcaseId" },
-        "vendor": { "$ref": "#/$defs/approvedReference" },
-        "os": { "$ref": "#/$defs/approvedReference" }
+        "vendor": { "$ref": "#/$defs/selectionVendorOrOs" },
+        "os": { "$ref": "#/$defs/selectionVendorOrOs" }
       }
     },
     "runtimeInputs": {

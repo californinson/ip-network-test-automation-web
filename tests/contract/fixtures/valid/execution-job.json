@@ -19,7 +19,7 @@
   "requested_framework_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "reproducibility": {
     "catalogue_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "parameter_set_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "parameter_set_sha256": "f291dc94a014cd927a074f6bf4843e990dcea7794fd7fc98b2e6947fe0897aef",
     "environment_id": "synthetic-py312"
   }
 }

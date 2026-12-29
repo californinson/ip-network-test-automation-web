@@ -91,7 +91,9 @@ def test_numeric_and_named_testcase_selections(testcase_id):
 
 
 def test_synthetic_catalogue_selections_are_valid_job_selections():
-    for vendor, operating_systems in VALID["testcase-catalogue"]["vendors"].items():
+    catalogue = VALID["testcase-catalogue"]
+    validator("testcase-catalogue").validate(catalogue)
+    for vendor, operating_systems in catalogue["vendors"].items():
         for os_name, entries in operating_systems.items():
             for entry in entries:
                 message = deepcopy(VALID["execution-job"])
@@ -101,6 +103,14 @@ def test_synthetic_catalogue_selections_are_valid_job_selections():
                     "os": os_name,
                 }
                 validator("execution-job").validate(message)
+
+
+@pytest.mark.parametrize("field", ["vendor", "os"])
+@pytest.mark.parametrize("value", ["", "../synthetic", "_synthetic\n", "9" * 65, 123])
+def test_invalid_job_vendor_and_os(field, value):
+    message = deepcopy(VALID["execution-job"])
+    message["testcase"][field] = value
+    assert not validator("execution-job").is_valid(message)
 
 
 @pytest.mark.parametrize("case", INVALID, ids=lambda case: case["name"])

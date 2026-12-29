@@ -36,8 +36,7 @@ cannot bypass full-string validation.
 
 Offline tests register each checked-in schema locally, validate schema syntax
 and all references, and reject any unregistered resource rather than fetch it.
-Runtime-input tests use test-only validators and temporary directories; no
-application resolver, persistence, transport, or worker integration exists.
+Runtime-input tests check manifest shape, file presence and fixture byte integrity.
 The synthetic manifest digest uses canonical JSON over schema-constrained
 manifest values and binds exact present-file hashes plus explicit optional-file
 absence.
@@ -84,6 +83,11 @@ fixtures cover catalogue-to-job mapping and continue to reject path-like IDs.
 This is a candidate constraint expansion only; it does not establish that the
 framework emits these forms or that either repository is interoperable.
 
+**Candidate revision (2026-12-29):** job `vendor` and `os` also accept the
+catalogue's digit- and underscore-leading keys. A shared definition makes every
+valid catalogue vendor/OS key selectable. Previously valid job values remain
+accepted. Older candidate validators reject the newly accepted keys.
+
 `runtime_inputs` is deliberately narrow: approved `inventory_ref` and
 `parameter_set_ref` identifiers only. Under
 [ADR 0007](../docs/decisions/0007-runtime-input-snapshots.md), `parameter_set_ref`
@@ -101,10 +105,9 @@ resolution mapping has been verified, so those configurations remain unsupported
 until framework-side design and synthetic evidence exist. ADR 0006 remains
 Proposed; this is not a saved-profiles or credential-provisioning implementation.
 The supplementary manifest schemas do not alter the execution-job reference
-fields or define a transport message. Contract tests use a test-only resolver
-and materializer with synthetic files; known prohibited-field checks do not
-prove complete provider-specific validation or secret exclusion. No production
-authorization, persistence, retention, transport, or worker integration exists.
+fields or define a transport message. The checked-in fixtures verify reference
+and digest consistency. Resolver authorization, provider-specific validation and
+isolated worker materialization still require evidence.
 
 `requested_framework_revision` is a full immutable Git SHA-1/SHA-256 object ID,
 not `main`, a tag or an arbitrary checkout instruction. The worker must reject

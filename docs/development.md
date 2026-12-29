@@ -205,13 +205,9 @@ Document semantic limitations and explicitly flag breaking changes. Published
 versions must not be edited in place; a candidate change is not verified
 compatibility until both repositories test and approve it.
 
-The tests also validate runtime-input manifest shape and use synthetic YAML
-content to exercise exact-byte digests, safe parsing, authorization/attempt
-binding, credential exclusion, and isolated temporary materialization. These
-helpers are test-only, with deliberately small synthetic YAML resource limits;
-they are not production resolution, persistence, or worker code. The tests do
-not execute Python testcases, implement deduplication, or enforce lease
-ownership/state transitions.
+The tests also validate runtime-input manifest shape and check the synthetic
+YAML fixtures against their file lengths and digests. The fixture job binds
+the parameter-set manifest, inventory reference and selected testcase.
 
 ## Offline versus integration evidence
 

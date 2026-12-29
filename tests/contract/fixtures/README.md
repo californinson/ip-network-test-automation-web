@@ -21,7 +21,8 @@ publishing. These are independent dimensions, not a successful lab result.
 
 The job fixture uses a synthetic numeric-string testcase ID. Selection tests also
 cover named and uppercase/underscore IDs and synthetic catalogue-to-job
-selection shapes. Numeric JSON values, empty IDs, path-shaped IDs and trailing
+selection with digit-leading vendor and underscore-leading OS keys. Numeric
+JSON values, empty IDs, path-shaped IDs and trailing
 newlines are rejected. This covers candidate constraints, not a framework
 adapter or an approved real selection.
 
@@ -36,8 +37,6 @@ configured hosts, ownership, expiry ordering or history.
 and `inventory-manifest.json` describe only the synthetic YAML files under
 `runtime-inputs/`; their SHA-256 values match those exact bytes. They contain no
 real inventory, credentials, worker data, or approved reference. Contract tests
-validate manifest shape; `test_runtime_inputs.py` separately covers parsing,
-authorization bound to the full selected implementation and requested revision,
-content digests, credential exclusion, hostname-only endpoint allowlisting, and
-isolated temporary materialization. That helper is test-only and does not
-implement a production storage or worker-resolution service.
+validate manifest shape. `test_runtime_inputs.py` checks optional-file presence,
+exact byte lengths and digests, and the synthetic job's references, manifest
+digest and selected case.

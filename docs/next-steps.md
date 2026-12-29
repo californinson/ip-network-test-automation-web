@@ -1,9 +1,9 @@
 # Next steps — active development checkpoint
 
-**Last updated:** 2026-12-04 (runtime-input review findings fixed in test helper)
+**Last updated:** 2026-12-29 (contract test restoration and CI)
 **Milestone:** 1 — joint framework and contract verification (synthetic only)
-**Active stage:** platform-side synthetic contract evidence reviewed; review findings and joint framework evidence pending
-**Web snapshot:** `feature/platform-foundation` / `e4204c5b01eec1245b6d56ee08e0967adbb608c4` at task start; 17 pre-existing untracked files preserved
+**Active stage:** platform-side offline checks passing; joint framework evidence pending
+**Web snapshot:** `feature/platform-foundation` / `d6957cc` at task start with a clean working tree
 **Worker contract:** 1.0 candidate, compatibility unverified
 
 Read this file first at session start. Verify branch, HEAD, working tree and the
@@ -13,21 +13,13 @@ relevant source before relying on it. Update it at handoff; append history to
 
 ## Current session objective and baseline
 
-Complete the separately authorized contract-level implementation and synthetic
-verification for accepted ADR 0007 without starting production persistence or
-operational features. Platform-side evidence now includes supplementary
-manifest schemas, synthetic exact-byte fixtures, and test-only validation,
-authorization/binding, digest and private materialization checks. At task start,
-the branch was `feature/platform-foundation` at
-`e4204c5b01eec1245b6d56ee08e0967adbb608c4`; existing staged, unstaged and
-untracked work was preserved. The catalogue candidate requires explicit
-`dirty: false`; framework generator support remains unverified. The owner must
-decide how to retain and commit the other untracked baseline. Release and
+Restore the missing contract fixtures and pure viewer checks, and make all
+catalogue vendor/OS keys usable in a job selection. The restored runtime-input
+tests verify schema shape, optional-file presence, fixture digests and job
+references. The historical resolver and materializer helper was unavailable
+in the checked-out Git history, so its earlier evidence does not describe this
+checkout. The catalogue still requires explicit `dirty: false`. Release and
 compatibility evidence must identify exact source revisions.
-
-The read-only review findings were fixed in a follow-up limited to the
-test-only helper and synthetic tests. They were verification/type-contract gaps,
-not findings of an exploitable production resolver (none exists here).
 
 ## Implemented versus planned
 
@@ -43,10 +35,8 @@ not findings of an exploitable production resolver (none exists here).
 
 ## Ordered next actions
 
-1. Owner decides whether/how to commit the reviewed untracked work, keeping
-   Copilot context-management files separate from application/contract changes.
-   The unreferenced `copilot_workflow.png` was not assigned to a commit. Do not
-   auto-stage or stash.
+1. Review the reconstructed test assets and the candidate vendor/OS expansion
+   before committing the work.
 2. Framework owner completes separate synthetic adapter/generator and
    runtime-input evidence listed in the [contract review](../contracts/contract-framework-review-2026-11-19.md#framework-side-work-still-required-separate-repository-not-performed),
    applying ADR 0007. Define required traffic-generator input metadata and a
@@ -84,6 +74,14 @@ not findings of an exploitable production resolver (none exists here).
   framework changes authorized by this checkpoint.
 
 ## Validation status
+
+- 2026-12-29: local CI commands passed with Python 3.12.16 and uv 0.13.9
+  (lock check, frozen sync, Ruff lint/format, mypy, 160 tests and Python package
+  build) and Node 24.22.3/npm 11.19.1 (clean install, lint, type-check, 11 tests
+  and production build). These were local macOS runs.
+
+The entries below record earlier sessions, including worktrees with untracked
+helpers. Use the current checks above for this checkout.
 
 - 2026-12-04 (this session): pinned Python 3.12.4, uv 0.13.9, Node 24.22.3
   and bundled npm 11.19.1 checks completed. Backend API/contract suite:
