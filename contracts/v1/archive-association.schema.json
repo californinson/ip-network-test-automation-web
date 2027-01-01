@@ -14,5 +14,5 @@
     "size_bytes": { "type": "integer", "minimum": 1 },
     "checksum": { "$ref": "common.schema.json#/$defs/checksum" }
   },
-  "description": "Worker-owned opaque reference to the final verified archive for an attempt. Never a path or proof of testcase verdict, cleanup, sanitization or publication."
+  "description": "Worker-owned readiness evidence for the verified archive selected for this exact attempt. Eligible archives may accompany passed, failed, errored or interrupted attempts. Report the identity and checksum after any repacking of the bytes offered for viewing. Archive readiness is independent of testcase verdict, cleanup and publishing. The opaque reference is not a filesystem path or a viewer URL."
 }

@@ -5,6 +5,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from network_test_platform.demo.routes import router as demo_router
+from network_test_platform.pilot.models import load_settings
+from network_test_platform.pilot.routes import build_router
 
 PLATFORM_VERSION = version("network-test-platform")
 
@@ -16,6 +18,9 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
 )
 app.include_router(demo_router)
+pilot_settings = load_settings()
+if pilot_settings is not None:
+    app.include_router(build_router(*pilot_settings))
 
 
 class Liveness(BaseModel):

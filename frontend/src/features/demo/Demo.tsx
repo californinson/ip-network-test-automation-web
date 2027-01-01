@@ -9,7 +9,23 @@ const statusLabels = {
   queued: 'Queued',
   running: 'Running',
   completed: 'Completed',
+  failed: 'Execution failed',
+}
+
+const verdictLabels = {
+  passed: 'Passed',
   failed: 'Failed',
+  errored: 'Errored',
+}
+
+const archiveLabels = {
+  pending: 'Pending',
+  ready: 'Ready',
+  unavailable: 'Unavailable',
+}
+
+function isPending(run: DemoRun): boolean {
+  return run.status === 'queued' || run.status === 'running' || run.archive_status === 'pending'
 }
 
 export default function Demo() {
@@ -22,7 +38,7 @@ export default function Demo() {
   const [retry, setRetry] = useState(0)
   const selected = testcases?.find((testcase) => testcase.id === selectedId)
   const runId = run?.id
-  const pending = run?.status === 'queued' || run?.status === 'running'
+  const pending = run !== null && isPending(run)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -45,7 +61,7 @@ export default function Demo() {
         (next) => {
           if (controller.signal.aborted) return
           setRun(next)
-          if (next.status === 'queued' || next.status === 'running') {
+          if (isPending(next)) {
             timer = window.setTimeout(() => poll(id), 400)
           }
         },
@@ -111,7 +127,16 @@ export default function Demo() {
             <p role="status" className="run-status" data-status={run.status}>{statusLabels[run.status]}</p>
           </div>
           <p className="run-id">{run.id}</p>
-          {run.status === 'failed' && <p role="alert">The run could not generate a result archive. Start a new run to retry.</p>}
+          <dl className="run-details" aria-live="polite">
+            <div>
+              <dt>Testcase result</dt>
+              <dd>{run.verdict ? verdictLabels[run.verdict] : 'Pending'}</dd>
+            </div>
+            <div>
+              <dt>Result archive</dt>
+              <dd>{archiveLabels[run.archive_status]}</dd>
+            </div>
+          </dl>
           {statusError && (
             <div className="status-error">
               <p role="alert">{statusError}</p>
@@ -121,7 +146,7 @@ export default function Demo() {
               }}>Retry status check</button>
             </div>
           )}
-          {run.status === 'completed' && <ResultArchive key={run.id} runId={run.id} />}
+          {run.archive_status === 'ready' && <ResultArchive key={run.id} runId={run.id} />}
         </div>
       )}
     </section>

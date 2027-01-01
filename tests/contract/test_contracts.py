@@ -202,8 +202,10 @@ def test_viewer_states_and_state_specific_fields(state):
         ("archive-association", "archive_ref", "../synthetic.zip"),
         ("archive-association", "size_bytes", 0),
         ("archive-association", "path", "/synthetic/archive.zip"),
+        ("archive-association", "verdict", "passed"),
         ("viewer-request", "command", "synthetic-command"),
         ("viewer-request", "host", "viewer.example.invalid"),
+        ("viewer-request", "verdict", "passed"),
         ("viewer-status", "url", "javascript:synthetic"),
         ("viewer-status", "url", "http://viewer.example.invalid:8080/?token=synthetic"),
         ("viewer-status", "url", "http://viewer.example.invalid:8080/../archive"),
@@ -228,15 +230,29 @@ def test_failed_viewer_requires_a_safe_error_code():
     assert not validator("viewer-status").is_valid(message)
 
 
-def test_synthetic_archive_request_and_status_map_to_a_validated_link():
+@pytest.mark.parametrize(
+    ("lifecycle", "verdict", "publishing"),
+    [
+        ("completed", "passed", "published"),
+        ("completed", "failed", "failed"),
+        ("completed", "errored", "not_started"),
+        ("interrupted", "unknown", "unknown"),
+    ],
+)
+def test_synthetic_archive_request_and_status_map_to_a_validated_link(
+    lifecycle, verdict, publishing
+):
+    event = deepcopy(VALID["worker-event"])
+    event["status"].update(lifecycle=lifecycle, verdict=verdict, report_publishing=publishing)
+    validator("worker-event").validate(event)
     association = VALID["archive-association"]
     request = VALID["viewer-request"]
     status = VALID["viewer-status"]
     for name in ("archive-association", "viewer-request", "viewer-status"):
         validator(name).validate(VALID[name])
-    assert association["context"] == request["context"] == status["context"]
+    assert association["context"] == request["context"] == status["context"] == event["context"]
     assert association["archive_ref"] == request["archive_ref"] == status["archive_ref"]
-    assert association["worker_id"] == status["worker_id"]
+    assert association["worker_id"] == status["worker_id"] == event["worker_id"]
     target = ViewerTarget(
         execution_id=UUID(association["context"]["execution_id"]),
         attempt_id=UUID(association["context"]["attempt_id"]),

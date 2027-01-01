@@ -54,3 +54,5 @@ section {
 .connectivity h2 { font-size: 1rem; margin-bottom: 0.35rem; }
 .scope { margin-top: 0.8rem; font-size: 0.85rem; }
 [role='alert'] { margin-top: 0.6rem; color: #89250e; }
+
+.app-mode { margin-bottom: 0.85rem; }

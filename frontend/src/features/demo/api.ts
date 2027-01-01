@@ -10,6 +10,8 @@ export type DemoRun = {
   id: string
   testcase_id: string
   status: 'queued' | 'running' | 'completed' | 'failed'
+  verdict: 'passed' | 'failed' | 'errored' | null
+  archive_status: 'pending' | 'ready' | 'unavailable'
 }
 
 function isTestcase(value: unknown): value is DemoTestcase {
@@ -25,7 +27,13 @@ function isRun(value: unknown): value is DemoRun {
     'testcase_id' in value && typeof value.testcase_id === 'string' &&
     'status' in value &&
     (value.status === 'queued' || value.status === 'running' ||
-      value.status === 'completed' || value.status === 'failed')
+      value.status === 'completed' || value.status === 'failed') &&
+    'verdict' in value &&
+    (value.verdict === null || value.verdict === 'passed' ||
+      value.verdict === 'failed' || value.verdict === 'errored') &&
+    'archive_status' in value &&
+    (value.archive_status === 'pending' || value.archive_status === 'ready' ||
+      value.archive_status === 'unavailable')
 }
 
 export async function listDemoTestcases(signal: AbortSignal): Promise<DemoTestcase[]> {

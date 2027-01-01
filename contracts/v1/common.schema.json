@@ -118,7 +118,8 @@
           "enum": ["queued", "claimed", "preparing", "running", "cancellation_requested", "completed", "cancelled", "interrupted", "unknown"]
         },
         "verdict": {
-          "enum": ["not_run", "passed", "failed", "errored", "skipped", "inconclusive", "unknown"]
+          "enum": ["not_run", "passed", "failed", "errored", "skipped", "inconclusive", "unknown"],
+          "description": "Outcome supported by testcase evidence. Archive availability is established independently by the verified archive association."
         },
         "cleanup": {
           "enum": ["not_started", "in_progress", "succeeded", "failed", "not_required", "unknown"]

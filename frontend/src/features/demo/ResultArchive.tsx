@@ -26,7 +26,7 @@ export default function ResultArchive({ runId }: { runId: string }) {
           if (!open && preview && 'error' in preview) setPreview(null)
           setOpen(!open)
         }}>
-          {open ? 'Close archive preview' : 'Open result archive'}
+          {open ? 'Close archive preview' : 'Open results'}
         </button>
         <a className="download" href={demoArchiveUrl(runId)}>Download ZIP</a>
       </div>

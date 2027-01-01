@@ -10,9 +10,15 @@ from zipfile import ZipFile
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Response
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
-from network_test_platform.demo.route_lookup import TESTCASE, Testcase, generate_archive
+from network_test_platform.demo.route_lookup import (
+    TESTCASES,
+    Result,
+    Testcase,
+    generate_archive,
+    run_testcase,
+)
 
 router = APIRouter(prefix="/api/demo", tags=["Synthetic demo"])
 logger = logging.getLogger(__name__)
@@ -27,7 +33,15 @@ class StartRun(BaseModel):
 class RunStatus(BaseModel):
     id: UUID
     testcase_id: str
-    status: Literal["queued", "running", "completed", "failed"]
+    status: Literal["queued", "running", "completed", "failed"] = Field(
+        description="Execution lifecycle. A completed run can have a failed testcase verdict."
+    )
+    verdict: Literal["passed", "failed", "errored"] | None = Field(
+        description="Testcase result, or null until known. Archive errors do not change it."
+    )
+    archive_status: Literal["pending", "ready", "unavailable"] = Field(
+        description="Availability of this run's archive, independent of status and verdict."
+    )
 
 
 @dataclass(frozen=True)
@@ -48,37 +62,60 @@ def _get_run(run_id: UUID) -> Run:
     return run
 
 
-def _execute(run_id: UUID) -> None:
+def _execute(submission: RunStatus) -> None:
+    run_id = submission.id
+    testcase_id = submission.testcase_id
     with _lock:
-        _runs[run_id] = Run(RunStatus(id=run_id, testcase_id=TESTCASE.id, status="running"))
+        _runs[run_id] = Run(submission.model_copy(update={"status": "running"}))
     try:
-        archive = generate_archive(run_id)
+        result = run_testcase(run_id, testcase_id)
     except Exception:
-        logger.exception("Synthetic run %s failed", run_id)
-        finished = Run(RunStatus(id=run_id, testcase_id=TESTCASE.id, status="failed"))
+        logger.exception("Synthetic testcase errored for run %s", run_id)
+        result = Result(run_id=run_id, testcase_id=testcase_id, verdict="errored", checks=[])
+
+    status = RunStatus(
+        id=run_id,
+        testcase_id=testcase_id,
+        status="failed" if result.verdict == "errored" else "completed",
+        verdict=result.verdict,
+        archive_status="pending",
+    )
+    with _lock:
+        _runs[run_id] = Run(status)
+    try:
+        archive = generate_archive(result)
+    except Exception:
+        logger.exception("Could not generate the synthetic archive for run %s", run_id)
+        finished = Run(status.model_copy(update={"archive_status": "unavailable"}))
     else:
-        finished = Run(RunStatus(id=run_id, testcase_id=TESTCASE.id, status="completed"), archive)
+        finished = Run(status.model_copy(update={"archive_status": "ready"}), archive)
     with _lock:
         _runs[run_id] = finished
 
 
 @router.get("/testcases")
 def list_testcases() -> list[Testcase]:
-    return [TESTCASE]
+    return list(TESTCASES.values())
 
 
 @router.post("/runs", status_code=202)
 def start_run(request: StartRun, background_tasks: BackgroundTasks) -> RunStatus:
-    if request.testcase_id != TESTCASE.id:
+    if request.testcase_id not in TESTCASES:
         raise HTTPException(status_code=404, detail="Synthetic testcase was not found.")
-    status = RunStatus(id=uuid4(), testcase_id=TESTCASE.id, status="queued")
+    status = RunStatus(
+        id=uuid4(),
+        testcase_id=request.testcase_id,
+        status="queued",
+        verdict=None,
+        archive_status="pending",
+    )
     with _lock:
         if len(_runs) >= MAX_RUNS:
             oldest_finished = next(
                 (
                     run_id
                     for run_id, run in _runs.items()
-                    if run.status.status in {"completed", "failed"}
+                    if run.status.archive_status in {"ready", "unavailable"}
                 ),
                 None,
             )
@@ -86,7 +123,7 @@ def start_run(request: StartRun, background_tasks: BackgroundTasks) -> RunStatus
                 raise HTTPException(status_code=503, detail="The synthetic demo is busy.")
             del _runs[oldest_finished]
         _runs[status.id] = Run(status)
-    background_tasks.add_task(_execute, status.id)
+    background_tasks.add_task(_execute, status)
     return status
 
 

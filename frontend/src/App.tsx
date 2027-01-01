@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { checkBackend } from './api'
 import type { PlatformVersion } from './api'
 import Demo from './features/demo/Demo'
+import Pilot from './features/pilot/Pilot'
 import './styles.css'
 
 type Connectivity =
@@ -10,6 +11,7 @@ type Connectivity =
   | { state: 'error'; message: string }
 
 export default function App() {
+  const [showPilot, setShowPilot] = useState(false)
   const [connectivity, setConnectivity] = useState<Connectivity>({ state: 'checking' })
 
   useEffect(() => {
@@ -45,10 +47,19 @@ export default function App() {
   return (
     <main>
       <header className="page-header">
-        <p className="badge">Synthetic demo</p>
+        <p className="badge">{showPilot ? 'Framework pilot' : 'Synthetic demo'}</p>
         <h1>Network Test Automation Web Platform</h1>
       </header>
-      {connectivity.state === 'connected' && <Demo />}
+      {connectivity.state === 'connected' && (
+        <>
+          <nav aria-label="Execution mode" className="app-mode">
+            <button type="button" onClick={() => setShowPilot(!showPilot)}>
+              {showPilot ? 'Switch to synthetic demo' : 'Switch to framework pilot'}
+            </button>
+          </nav>
+          {showPilot ? <Pilot /> : <Demo />}
+        </>
+      )}
       <section className="connectivity" aria-labelledby="backend-heading">
         <h2 id="backend-heading">Backend connectivity</h2>
         {connectivity.state === 'checking' && <p role="status">Checking backend connectivity...</p>}
@@ -66,7 +77,7 @@ export default function App() {
           </div>
         )}
       </section>
-      <p className="scope">Local development · Demo runs are stored in memory.</p>
+      {!showPilot && <p className="scope">Local development · Demo runs are stored in memory.</p>}
     </main>
   )
 }

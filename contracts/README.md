@@ -177,6 +177,16 @@ conflicting reuse must be rejected, never resolved by selecting the newest ZIP.
 The platform must bind the association to the assigned worker and stored attempt.
 Schema validity alone does not establish that association or sanitize an archive.
 
+Archive availability is independent of testcase verdict, execution lifecycle,
+cleanup and report publishing. The platform enables **Open results** for an
+authorized user when a verified archive association exists for that exact
+attempt. A failed or errored testcase can have a ready archive. A terminal
+execution with no verified association may still be packaging its archive.
+An interrupted attempt is eligible if the framework verifies an archive for
+it. If repacking fails, the worker may offer the original archive after
+verifying that it belongs to the attempt and meets the same access and content
+requirements. Calculate the checksum and size from the bytes actually offered.
+
 An authorized `viewer-request` carries the same context and archive reference,
 a stable request ID, creation time and expiry. Retransmission must not start
 another viewer. Expiry is the session deadline, not permission to stop execution
@@ -188,8 +198,18 @@ worker ID, sequence and observation time. `ready` alone requires URL and expiry;
 carry neither a URL nor an error code. State transitions, durable deduplication,
 authenticated worker ownership, association matching, creation/expiry ordering,
 deadline enforcement and sequence handling remain future ingestion requirements.
-The platform must not offer links for non-ready or expired requests, even if an
-old ready event exists. Viewer states never mutate execution outcomes.
+The platform may offer **Open results** before a viewer session starts. It
+only exposes the viewer URL after the current session is verified as ready.
+Viewer expiry removes that URL and leaves archive availability and execution
+outcomes independent.
+
+The local demo's HTTP status response exposes `status`, `verdict` and
+`archive_status` separately. The demo keeps polling while the archive is
+`pending`, including after a terminal execution status. The preview and ZIP
+are offered only when the archive is `ready`. An archive generation error
+sets `archive_status` to `unavailable` and preserves the testcase verdict.
+The demo HTTP contract appears in OpenAPI. The worker message shapes are
+unchanged.
 
 The pure backend `validate_viewer_url` helper enforces an explicitly configured
 scheme, exact host and allowed ports, and accepts only canonical root URLs without

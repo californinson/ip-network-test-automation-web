@@ -2,6 +2,7 @@
 
 from io import BytesIO
 from ipaddress import IPv4Address, IPv4Network
+from typing import Literal
 from uuid import UUID
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -14,11 +15,18 @@ class Testcase(BaseModel):
     description: str
 
 
-TESTCASE = Testcase(
-    id="synthetic-route-lookup",
-    name="Route lookup",
-    description="Check longest-prefix matching against a synthetic IPv4 routing table.",
-)
+TESTCASES = {
+    "synthetic-route-lookup": Testcase(
+        id="synthetic-route-lookup",
+        name="Route lookup",
+        description="Check longest-prefix matching against a synthetic IPv4 routing table.",
+    ),
+    "synthetic-missing-route": Testcase(
+        id="synthetic-missing-route",
+        name="Route lookup with a missing route",
+        description="A fixture with a missing route demonstrates a failing check and its archive.",
+    ),
+}
 
 
 class Check(BaseModel):
@@ -31,11 +39,14 @@ class Check(BaseModel):
 class Result(BaseModel):
     run_id: UUID
     testcase_id: str
+    verdict: Literal["passed", "failed", "errored"]
     checks: list[Check]
 
 
-def generate_archive(run_id: UUID) -> bytes:
-    routes = [IPv4Network("192.0.2.0/24"), IPv4Network("192.0.2.128/25")]
+def run_testcase(run_id: UUID, testcase_id: str) -> Result:
+    routes = [IPv4Network("192.0.2.0/24")]
+    if testcase_id == "synthetic-route-lookup":
+        routes.append(IPv4Network("192.0.2.128/25"))
     examples = [
         ("192.0.2.42", "192.0.2.0/24"),
         ("192.0.2.200", "192.0.2.128/25"),
@@ -59,13 +70,25 @@ def generate_archive(run_id: UUID) -> bytes:
             )
         )
 
-    result = Result(run_id=run_id, testcase_id=TESTCASE.id, checks=checks)
+    return Result(
+        run_id=run_id,
+        testcase_id=testcase_id,
+        verdict="passed" if all(check.passed for check in checks) else "failed",
+        checks=checks,
+    )
+
+
+def generate_archive(result: Result) -> bytes:
+    checks = result.checks
     passed = sum(check.passed for check in checks)
     lines = [
         "Synthetic route lookup",
-        f"Run {run_id}",
+        f"Run {result.run_id}",
+        f"Verdict: {result.verdict}",
         "",
-        f"{passed} of {len(checks)} checks passed.",
+        "An error stopped the testcase before it could report checks."
+        if result.verdict == "errored"
+        else f"{passed} of {len(checks)} checks passed.",
         "",
         *(
             f"{'PASS' if check.passed else 'FAIL'}  {check.destination}"

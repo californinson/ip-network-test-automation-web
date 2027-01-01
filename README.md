@@ -26,11 +26,20 @@ npm run dev
 ```
 
 At [localhost:5173](http://127.0.0.1:5173), choose **Route lookup**, click
-**Start run**, and wait for **Completed**. **Open result archive** previews
-`report.txt` from that run’s ZIP. **Download ZIP** saves the report and
-`result.json`. The [local API docs](http://127.0.0.1:5173/api/docs) list the
+**Start run**, and wait for the archive to show **Ready**. **Open results**
+previews `report.txt` from that run’s ZIP. **Download ZIP** saves the report
+and `result.json`. Choose **Route lookup with a missing route** to see a
+failed testcase whose archive still opens. The
+[local API docs](http://127.0.0.1:5173/api/docs) list the
 implemented routes. Use the [development guide](docs/development.md) for VM
 setup, toolchain installation, and CI commands.
+
+## Framework pilot
+
+An opt-in pilot queues one approved testcase for a worker running under the
+engineer’s Automation VM account. The web app stores execution state and
+archive identity and can request the native viewer when enabled.
+[Setup, worker protocol, and Copilot prompts](docs/features/framework-pilot.md)
 
 ## Find the code
 

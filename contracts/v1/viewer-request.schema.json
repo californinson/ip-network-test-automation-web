@@ -14,5 +14,5 @@
     "expires_at": { "$ref": "common.schema.json#/$defs/timestamp" },
     "type": { "const": "viewer.open" }
   },
-  "description": "No paths or command arguments. Authorization, worker assignment and timestamp ordering require application checks; expiry applies only to the viewer."
+  "description": "An authorized open request for the verified archive associated with the exact attempt. Testcase verdict is independent of viewer eligibility. Authorization, worker assignment and timestamp ordering require application checks; expiry applies only to the viewer."
 }
